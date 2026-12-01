@@ -23,6 +23,38 @@ const STORY = [
   { feels: "Money stays, and some of it is working.", next: "Put more to work: halal, and checked first." },
   { feels: "Your wealth works, is written down and is ready to pass on.", next: "Protect it, give from it, and hand it on well." }
 ];
+const GROW = [
+  { label: "Seed", paths: [], ellipses: [[12, 15, 4.2, 5.2, 0]], extra: ["M12 9.8c0-2 1.1-3.5 2.8-4.2"] },
+  { label: "Sprout", paths: ["M12 21V11.5", "M12 14c-4 0-6-2.5-6-6 3.5 0 6 2 6 6z", "M12 12c0-3.5 2.5-6 6-6 0 3.5-2.5 6-6 6z"], ellipses: [], extra: [] },
+  { label: "Stalk", paths: ["M12 22V4", "M12 9c-3 0-5-2-5-5 3 0 5 2 5 5z", "M12 13c3 0 5-2 5-5-3 0-5 2-5 5z", "M12 18c-3 0-5-2-5-5 3 0 5 2 5 5z"], ellipses: [], extra: [] },
+  { label: "Harvest", paths: ["M12 22V7"], ellipses: [[12, 4.5, 1.6, 2.5, 0], [9.3, 9, 1.8, 3, -28], [14.7, 9, 1.8, 3, 28], [9.3, 14, 1.8, 3, -28], [14.7, 14, 1.8, 3, 28]], extra: [] }
+];
+function HeroSeed() {
+  const reduce = useReducedMotion();
+  const [i, setI] = useState(reduce ? 3 : 0);
+  useEffect(() => { if (reduce) return; const t = setInterval(() => setI(n => (n + 1) % 4), 2800); return () => clearInterval(t); }, []);
+  const g = GROW[i];
+  const draw = k => ({ initial: { pathLength: 0, opacity: 0 }, animate: { pathLength: 1, opacity: 1 }, transition: { pathLength: { duration: 1.3, delay: .15 + k * .22, ease: [.45, 0, .2, 1] }, opacity: { duration: .2, delay: .15 + k * .22 } } });
+  return (
+    <div className="hs" aria-label={`A seed growing: now at the ${g.label} stage`} role="img">
+      <div className="hs-rings" aria-hidden="true"><i /><i /><i /></div>
+      <motion.div className="hs-disc" animate={{ scale: [1, 1.025, 1] }} transition={{ duration: 5.6, repeat: Infinity, ease: "easeInOut" }}>
+        <AnimatePresence mode="wait">
+          <motion.svg key={i} viewBox="0 0 24 24" className="hs-plant" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"
+            exit={{ opacity: 0, scale: .92, transition: { duration: .35 } }}>
+            {g.ellipses.map((e, k) => <motion.ellipse key={"e" + k} fill={i === 0 || i === 3 ? "currentColor" : "none"} cx={e[0]} cy={e[1]} rx={e[2]} ry={e[3]} transform={e[4] ? `rotate(${e[4]} ${e[0]} ${e[1]})` : undefined} {...draw(g.paths.length + k)} />)}
+            {[...g.paths, ...g.extra].map((d, k) => <motion.path key={k} d={d} {...draw(k)} />)}
+          </motion.svg>
+        </AnimatePresence>
+        <span className="hs-soil" aria-hidden="true" />
+      </motion.div>
+      <ol className="hs-steps" aria-hidden="true">{GROW.map((s, k) => <li key={s.label} className={k === i ? "on" : k < i ? "past" : ""}><i />{s.label}</li>)}</ol>
+    </div>
+  );
+}
+
+/* ---------- income is not wealth ---------- */
+
 function Story() {
   const ref = useRef(null);
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end end"] });
@@ -152,21 +184,22 @@ export default function Landing() {
     <div className="lp lz">
       <SiteNav dark />
 
-      {/* hero */}
-      <section className="hz">
-        <div className="lp-wrap hz-in">
-          <motion.div className="hz-copy" initial={{ opacity: 0, y: 22 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: .9, ease: [.16, 1, .3, 1] }}>
-            <span className="hz-tag"><i />Your family office, online</span>
-            <h1>Your family's wealth, <span>planned together.</span></h1>
-            <p>SeedLine brings the benefits of a family office within reach of your family.</p>
-            <div className="hz-cta">
-              <Link to={checkTo} className="btn gold hz-btn">{checkLabel}<span className="hz-arrow"><Ic n="arrow" s={18} w={2.4} /></span></Link>
-              <span className="hz-note">Free for families · No sign-up · About 6 minutes</span>
-            </div>
-          </motion.div>
-        </div>
-        <div className="hz-scene"><HeroScene /></div>
-      </section>
+      {/* hero: hope first, one action */}
+      <section className="hx"><div className="lp-wrap hx-in">
+        <motion.div className="hx-copy" initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: .8, ease: [.16, 1, .3, 1] }}>
+          <span className="hx-eyebrow">Your family office, online</span>
+          <h1>Your family's wealth, <span>planned together.</span></h1>
+          <p>SeedLine brings the benefits of a family office within reach of your family.</p>
+          <div className="hx-cta">
+            <Link to={checkTo} className="btn gold hx-btn">{checkLabel}<Ic n="arrow" s={20} /></Link>
+            <span className="hx-note">Free for families · No sign-up · About 6 minutes</span>
+          </div>
+        </motion.div>
+        <motion.div initial={{ opacity: 0, scale: .94 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 1, delay: .2, ease: [.16, 1, .3, 1] }}>
+          <HeroSeed />
+        </motion.div>
+      </div></section>
+
 
       {/* 01 what a family office does */}
       <section className="zs"><div className="lp-wrap">
