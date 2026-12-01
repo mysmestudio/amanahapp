@@ -40,7 +40,7 @@ const PARTS = {
   legacy:     {name:"Protect & pass on", plain:"Whether your family could find, prove and fairly share what you own."}
 };
 const TIE = ["surplus","safety","debt","income","productive","legacy"];
-const WEIGHTS = {income:15, surplus:20, safety:20, debt:15, productive:15, legacy:15};
+const WEIGHTS = {income:10, surplus:18, safety:18, debt:14, productive:20, legacy:20};
 
 const SEED = {
   S:{name:"Surplus", story:"The seed", color:"var(--seed)",   plain:"What you keep after spending each month. No seed, nothing grows.", built:"What's left each month, and whether you save first"},
@@ -56,73 +56,161 @@ const CUR = {
   OTHER:{sym:"$", bands:["Under $1k","$1k – $3k","$3k – $6k","$6k – $12k","Above $12k"]}
 };
 
+/* ============ QUESTIONS (Dec 2026 redesign) ============
+   quick:true  = the ~6 minute SeedLine Family Check (15 scored questions)
+   quick:false = "Go deeper" (11 more). w = points out of 100 if every question is answered.
+   v = the option's score from 0 to 100. st = strength line, gp = next-step line (used in the report). */
 const Q = [
   {id:"country", setup:true, tag:"Setting up", q:"Where do you live?", help:"So the money ranges make sense to you.",
    opts:[{l:"Nigeria",v:"NG"},{l:"United States",v:"US"},{l:"United Kingdom",v:"UK"},{l:"Somewhere else",v:"OTHER"}]},
-  {id:"band", setup:true, tag:"Setting up", q:"Roughly, how much comes into your home each month?", help:"After tax. A range is enough. If you're single, just your own income. Keep this number in mind.",
+  {id:"band", setup:true, tag:"Setting up", q:"Roughly, how much comes into your home each month?", help:"After tax. A range is enough. If you're single, just your own income. Your income is never counted in your score.",
    opts:"bands"},
-  {id:"sources", part:"income", q:"How many different sources of money does your home have?", help:"A salary, a business, rent, side jobs. Anything that brings money in regularly.",
-   opts:[{l:"One",s:"If it stops, everything stops",v:20},{l:"Two",v:65},{l:"Three or more",v:100}]},
-  {id:"steady", part:"income", q:"Do you know how much is coming in each month?",
-   opts:[{l:"No, it goes up and down a lot",v:20},{l:"Mostly, with some surprises",v:60},{l:"Yes, it's very predictable",v:100}]},
-  {id:"left", part:"surplus", q:"At the end of a normal month, how much is left?", help:"Think of every {100} that comes into your home. After food, rent, school fees, transport and family support, how much of it is still there?",
+
+  /* ---- QUICK CHECK ---- */
+  {id:"sources", part:"income", w:4, quick:true, q:"How many different sources of money does your home have?", help:"A salary, a business, rent, side jobs. Anything that brings money in regularly.",
+   st:"More than one steady source of money", gp:"Your home leans on a single source of money",
+   opts:[{l:"Nothing steady right now",v:0},{l:"One salary or business",s:"If it stops, everything stops",v:25},{l:"One main income and some irregular extra",v:50},{l:"Two steady, independent sources",s:"Two salaries, or a salary and a steady business",v:75},{l:"Three or more",s:"Salary, business, rent, dividends",v:100}]},
+  {id:"left", part:"surplus", w:6, quick:true, q:"At the end of a normal month, how much is left?", help:"Think of every {100} that comes into your home. After food, rent, school fees, transport and family support, how much of it is still there?",
+   st:"A healthy amount stays with you each month", gp:"Little or nothing is left at the end of the month",
    opts:[{l:"Nothing, we run out",s:"We borrow or ask for help to finish the month",v:0},{l:"Almost nothing",s:"Less than {5} out of every {100}",v:15},{l:"A little",s:"About {5} to {10} out of every {100}",v:45},{l:"A good amount",s:"About {10} to {20} out of every {100}",v:75},{l:"A lot",s:"More than {20} out of every {100}",v:100}]},
-  {id:"first", part:"surplus", q:"When money comes in, what happens to savings?",
-   opts:[{l:"We save whatever is left, if anything",v:20},{l:"Sometimes we put savings aside first",v:55},{l:"Savings leave automatically on payday",s:"Before we spend anything",v:100}]},
-  {id:"spend", part:"surplus", q:"Without opening your banking app, how much did your home spend last month?", help:"Be honest. Most families are surprised by the real number.",
+  {id:"spend", part:"surplus", w:4, quick:true, q:"Without opening your banking app, how much did your home spend last month?", help:"Be honest. Most families are surprised by the real number.",
+   st:"You know where your money goes", gp:"You can't yet see where the money goes",
    opts:[{l:"I could say within {20}",s:"I track it",v:100},{l:"Roughly",s:"I have a fair idea",v:60},{l:"I'd be guessing",v:25},{l:"No idea at all",v:5}]},
-  {id:"social", part:"surplus", q:"How do family support, owambe, aso-ebi and contributions affect your month?", help:"Money for parents, siblings, celebrations, weddings and community dues.",
+  {id:"social", part:"surplus", w:4, quick:true, q:"How do family support, owambe, aso-ebi and contributions affect your month?", help:"Money for parents, siblings, celebrations, weddings and community dues.",
+   st:"Family and social spending is planned and under control", gp:"Family and social spending often takes you off plan",
    opts:[{l:"Planned and budgeted",s:"We know the amount and set it aside",v:100},{l:"Unplanned, but manageable",s:"It surprises us, but we cope",v:50},{l:"They often push us into debt or to zero",v:10}]},
-  {id:"runway", part:"safety", q:"If your main income stopped today, how long could you pay for the basics?", help:"Using only money you can get to quickly. No borrowing, no selling things.",
+  {id:"runway", part:"safety", w:7, quick:true, q:"If your main income stopped today, how long could you pay for the basics?", help:"Using only money you can get to quickly. No borrowing, no selling things.",
+   st:"A real cushion that could carry you through a shock", gp:"Your cushion is thin if income stops",
    opts:[{l:"Less than two weeks",v:0},{l:"About a month",v:30},{l:"One to three months",v:60},{l:"Three to six months",v:85},{l:"More than six months",v:100}]},
-  {id:"cover", part:"safety", q:"If someone fell seriously ill, is there health cover?", help:"Health insurance, an HMO, or takaful.",
-   opts:[{l:"No cover",v:0},{l:"Some of us are covered",v:50},{l:"Everyone is covered",v:100}]},
-  {id:"emergency", part:"safety", q:"A family emergency needs {500} within 7 days. Where does it come from?", help:"Pick what would really happen, not what you'd like to happen.",
+  {id:"emergency", part:"safety", w:7, quick:true, q:"A family emergency needs {500} within 7 days. Where does it come from?", help:"Pick what would really happen, not what you'd like to happen.",
+   st:"You could meet an emergency from your own savings", gp:"An emergency would mean borrowing or selling something",
    opts:[{l:"Our own savings",v:100},{l:"Selling something we own",v:55},{l:"Borrowing from family or friends",v:35},{l:"A loan app or lender",v:10},{l:"We couldn't raise it",v:0}]},
-  {id:"debtshare", part:"debt", q:"How much of your monthly income goes to paying back debts?", help:"Think of every {100} that comes in. Count loans, credit, salary advances and money owed to friends or family.",
+  {id:"debtshare", part:"debt", w:6, quick:true, q:"How much of your monthly income goes to paying back debts?", help:"Think of every {100} that comes in. Count loans, credit, salary advances and money owed to friends or family.",
+   st:"Little or no debt weighing on your income", gp:"A big share of your income is already promised to debt",
    opts:[{l:"Nothing",s:"We have no debts",v:100},{l:"A little",s:"Less than {15} out of every {100}",v:75},{l:"A fair amount",s:"About {15} to {35} out of every {100}",v:40},{l:"A lot",s:"More than {35} out of every {100}",v:10}]},
-  {id:"borrow", part:"debt", q:"Do you borrow to pay for normal things?", help:"Rent, food, school fees, transport.",
-   opts:[{l:"Often",v:0},{l:"Sometimes",v:45},{l:"Never",v:100}]},
-  {id:"hidden", part:"debt", q:"Is there any debt your spouse or family doesn't know about?", help:"Your answer never leaves this phone. Hidden debt is one of the biggest risks to a family's money.",
+  {id:"hidden", part:"debt", w:4, quick:true, q:"Is there any debt your spouse or family doesn't know about?", help:"Your answer never leaves this phone. Hidden debt is one of the biggest risks to a family's money.",
+   st:"Your debts are open and known", gp:"Some debt isn't shared with your family",
    opts:[{l:"No, everything is known",v:100},{l:"Yes, a small amount",v:40},{l:"Yes, a significant amount",v:5},{l:"I'd rather not say",v:20}]},
-  {id:"where", part:"productive", q:"Where are your savings mostly kept?",
-   opts:[{l:"Cash at home or a normal current account",s:"It shrinks as prices rise",v:15},{l:"A savings account",v:45},{l:"Spread across halal investments or a business",v:100}]},
-  {id:"check", part:"productive", q:"When someone brings you an investment, how do you decide?",
+  {id:"first", part:"productive", w:3, quick:true, q:"When money comes in, what happens to savings?",
+   st:"You pay yourself first, automatically", gp:"Saving only happens if something is left over",
+   opts:[{l:"We save whatever is left, if anything",v:20},{l:"Sometimes we put savings aside first",v:55},{l:"Savings leave automatically on payday",s:"Before we spend anything",v:100}]},
+  {id:"check", part:"productive", w:4, quick:true, q:"When someone brings you an investment, how do you decide?",
+   st:"You check an investment before you trust it", gp:"Investments are chosen on trust, not on checking",
    opts:[{l:"I don't invest yet",v:30},{l:"I trust the person who brought it",s:"A friend, a relative, a WhatsApp group",v:5},{l:"I check who runs it, its licence and whether it is halal",v:100}]},
-  {id:"grow", part:"productive", q:"In the last year, did you spend money or time building a skill or business?",
-   opts:[{l:"No",v:10},{l:"A little",v:55},{l:"Yes, seriously",v:100}]},
-  {id:"inflation", part:"productive", q:"Over the last 12 months, did your savings grow faster than prices?", help:"Food, rent and school fees went up. Did your money keep up?",
-   opts:[{l:"Yes, they beat rising prices",v:100},{l:"About the same",v:55},{l:"No, they lost value",v:20},{l:"I honestly don't know",v:10}]},
-  {id:"talk", part:"legacy", q:"How often do you talk openly about money at home?", help:"With your spouse or family. If single, with whoever you share money matters with.",
-   opts:[{l:"Rarely or never",v:10},{l:"Only when there's a problem",v:40},{l:"Regularly, as a habit",v:100}]},
-  {id:"tonight", part:"legacy", q:"If the main earner died tonight, how soon could the family get money to run the home?", help:"Think of accounts in one person's name, passwords, and documents.",
-   opts:[{l:"Within days",s:"Joint access or clear instructions exist",v:100},{l:"Within a month",v:55},{l:"Months, through court or bank processes",v:20},{l:"They wouldn't know where to start",v:5}]},
-  {id:"zakat", part:"legacy", q:"Did you calculate and pay zakat on your wealth last year?", help:"Zakat is due on wealth above the nisab held for a lunar year.",
+  {id:"cover", part:"legacy", w:3, quick:true, q:"If someone fell seriously ill, is there health cover?", help:"Health insurance, an HMO, or takaful.",
+   st:"Your family has health cover", gp:"A serious illness could fall on your savings",
+   opts:[{l:"No cover",v:0},{l:"Some of us are covered",v:50},{l:"Everyone is covered",v:100}]},
+  {id:"zakat", part:"legacy", w:3, quick:true, q:"Did you calculate and pay zakat on your wealth last year?", help:"Zakat is due on wealth above the nisab held for a lunar year.",
+   st:"You calculate and pay your zakat", gp:"Your zakat isn't yet calculated each year",
    opts:[{l:"Yes, calculated properly and paid",v:100},{l:"Our wealth is below the nisab",v:70},{l:"Paid something, but didn't calculate",v:55},{l:"Not sure if it applies to us",v:30},{l:"No",v:15}]},
-  {id:"docs", part:"legacy", multi:true, q:"Which of these are already true for you?", help:"Tick all that apply. It's fine if none are.",
-   opts:[{l:"There's a written list of what we own and owe",v:"register"},{l:"Someone I trust knows where our documents are",v:"location"},{l:"A wasiyyah (Islamic will) has been written",v:"wasiyyah"},{l:"Next of kin is up to date on our bank and pension accounts",v:"kin"},{l:"Our children are learning about money",v:"children"},{l:"We give regularly to a sadaqah jariyah or waqf",v:"jariyah"}]}
+  {id:"tonight", part:"legacy", w:3, quick:true, q:"If the main earner died tonight, how soon could the family get money to run the home?", help:"Think of accounts in one person's name, passwords, and documents.",
+   st:"Your family could reach your money quickly", gp:"Your family might not be able to reach your money quickly",
+   opts:[{l:"Within days",s:"Joint access or clear instructions exist",v:100},{l:"Within a month",v:55},{l:"Months, through court or bank processes",v:20},{l:"They wouldn't know where to start",v:5}]},
+  {id:"talk", part:"legacy", w:3, quick:true, q:"How often do you talk openly about money at home?", help:"With your spouse or family. If single, with whoever you share money matters with.",
+   st:"You talk about money together as a habit", gp:"Money isn't yet a regular conversation at home",
+   opts:[{l:"Rarely or never",v:10},{l:"Only when there's a problem",v:40},{l:"Regularly, as a habit",v:100}]},
+  {id:"docs", part:"legacy", w:4, quick:true, multi:true, q:"Which of these are already true for you?", help:"Tick all that apply. It's fine if none are.",
+   st:"Your family papers are in order", gp:"Key family papers are still missing",
+   opts:[{l:"There's a written list of what we own and owe",v:"register"},{l:"Someone I trust knows where our documents are",v:"location"},{l:"A wasiyyah (Islamic will) has been written",v:"wasiyyah"},{l:"Next of kin is up to date on our bank and pension accounts",v:"kin"},{l:"Our children are learning about money",v:"children"},{l:"We give regularly to a sadaqah jariyah or waqf",v:"jariyah"}]},
+
+  /* ---- GO DEEPER ---- */
+  {id:"steady", part:"income", w:3, quick:false, q:"Looking back over the last 12 months, how predictable has your income been?",
+   st:"Your income is predictable", gp:"Your income swings from month to month",
+   opts:[{l:"Very unpredictable, with frequent dry months",v:0},{l:"Lumpy or seasonal",s:"Contracts, trading, commissions",v:33},{l:"Mostly steady, with some swings",v:67},{l:"Predictable and reliable every month",v:100},{l:"I'm not sure",v:0}]},
+  {id:"support", part:"income", w:3, quick:false, q:"How does supporting parents or relatives fit into your finances?", help:"Sometimes called black tax. It is a real and honourable obligation. The question is whether it is planned.",
+   st:"Support for relatives is planned and affordable", gp:"Unplanned requests from relatives squeeze your essentials",
+   opts:[{l:"Frequent, unplanned requests that squeeze our own bills",v:0},{l:"A mix of planned support and surprise requests",v:67},{l:"We don't have regular support obligations",v:100},{l:"We set a monthly support amount we can comfortably afford",v:100},{l:"I'd rather not say",v:33}]},
+  {id:"lumpsum", part:"surplus", w:4, quick:false, q:"How do you handle big yearly costs like school fees, rent, repairs and festivals?",
+   st:"Big yearly costs are saved for monthly", gp:"Big yearly costs arrive as a shock",
+   opts:[{l:"We scramble, borrow or break savings when they fall due",v:0},{l:"We manage small ones but struggle with rent or school fees",v:25},{l:"We set money aside sometimes, when we can",v:50},{l:"We put money aside every month for each one",s:"No stress when the bill arrives",v:100}]},
+  {id:"borrow", part:"safety", w:4, quick:false, q:"Do you borrow to pay for normal things?", help:"Rent, food, school fees, transport. Friends, family, salary advances or loan apps all count.",
+   st:"You don't need to borrow to get through the month", gp:"You sometimes borrow to cover normal costs",
+   opts:[{l:"Often",v:0},{l:"Sometimes",v:45},{l:"Never",v:100}]},
+  {id:"riba", part:"debt", w:4, quick:false, q:"How free are your loans, cards and bank accounts from interest (riba)?", help:"Every family starts somewhere. This shows your next step, not a judgement.",
+   st:"Your financing and accounts are free from interest", gp:"Interest (riba) is still part of your finances",
+   opts:[{l:"We have interest-based loans and no plan yet to clear them",v:0},{l:"We have interest-based debt and are working to clear it",v:25},{l:"No loans, but our accounts earn interest we haven't dealt with",v:50},{l:"All our financing and accounts are interest-free",s:"Or we have no debt and use non-interest banking",v:100},{l:"I'm not sure",v:25}]},
+  {id:"where", part:"productive", w:3, quick:false, q:"Where are your savings mostly kept?",
+   st:"Your savings are spread across places that can grow", gp:"Your savings are in places that don't grow",
+   opts:[{l:"We have no savings yet",v:0},{l:"Cash at home or a normal current account",s:"It shrinks as prices rise",v:15},{l:"A savings account",v:45},{l:"Mostly land or property",s:"Valuable, but hard to turn into cash quickly",v:40},{l:"Spread across halal investments or a business",v:100}]},
+  {id:"inflation", part:"productive", w:3, quick:false, q:"Over the last 12 months, did your savings grow faster than prices?", help:"Food, rent and school fees went up. Did your money keep up?",
+   st:"Your savings kept up with rising prices", gp:"Your savings are losing value as prices rise",
+   opts:[{l:"Yes, they beat rising prices",v:100},{l:"About the same",v:55},{l:"No, they lost value",v:20},{l:"I honestly don't know",v:10}]},
+  {id:"retire", part:"productive", w:4, quick:false, q:"How clearly are you preparing for the years when you stop working?", help:"A pension (RSA), a retirement plan, or income-producing assets.",
+   st:"You are preparing clearly for retirement", gp:"Retirement isn't yet planned",
+   opts:[{l:"No pension or retirement plan yet",v:0},{l:"We have a workplace pension but rarely check it",v:25},{l:"We know our balance and fund type, and contribute steadily",v:75},{l:"A target retirement age, with extra top-ups or income assets",v:100},{l:"I'm not sure",v:0}]},
+  {id:"goals", part:"productive", w:3, quick:false, q:"How clear are your family's goals for the next 3 to 5 years?", help:"A home, a business, school fees, Hajj. And how confident do you feel about reaching them?",
+   st:"You have clear, funded family goals", gp:"Your family goals aren't yet written or funded",
+   opts:[{l:"No clear goals right now",v:0},{l:"Goals in mind, nothing written down or funded",v:25},{l:"Written goals, partly funded",v:75},{l:"Written goals with amounts, dates and real confidence",v:100}]},
+  {id:"life", part:"legacy", w:2, quick:false, q:"Does your family have life or takaful cover, and cover on your home or business?",
+   st:"Your dependants and main assets are protected", gp:"Your dependants carry the risk if the earner is lost",
+   opts:[{l:"No life, takaful or property cover",v:0},{l:"Basic cover through work only, and we're not sure who gets it",v:33},{l:"Life or takaful cover, plus cover on our main assets",v:100},{l:"I'm not sure",v:0}]},
+  {id:"giving", part:"legacy", w:2, quick:false, q:"Beyond zakat, how planned is your sadaqah, waqf and Hajj saving?",
+   st:"Your giving and Hajj saving are planned", gp:"Giving and Hajj saving aren't yet planned",
+   opts:[{l:"Occasional giving when asked, no plan",v:0},{l:"Regular monthly sadaqah, no Hajj or waqf plan yet",v:50},{l:"Planned sadaqah, with Hajj savings or a waqf",v:100}]}
 ];
+const QUICK_N = Q.filter(q => q.setup || q.quick).length;
 const SCORED = Q.filter(q => !q.setup).length;
+const QUICK_SCORED = Q.filter(q => q.quick).length;
+
+const answered = (q, a) => q.id === "docs" ? Array.isArray(a.docs) : a[q.id] != null;
+const qv = (q, a) => {
+  if (q.id === "docs") { const d = a.docs || []; return Math.round(((d.includes("wasiyyah") ? 2 : 0) + ["register","location","kin","children","jariyah"].filter(x => d.includes(x)).length) / 7 * 100); }
+  return typeof a[q.id] === "number" ? a[q.id] : 0;
+};
 
 function compute(a){
-  const val = id => { const q = Q.find(x=>x.id===id); const o = (q.opts==="bands"?[]:q.opts).find(o=>o.v===a[id]); return o ? o.v : 0; };
-  const avg = ids => { const got = ids.filter(id => a[id] != null || ["sources","steady","left","first","runway","cover","debtshare","borrow","where","check","grow","talk"].includes(id)); return Math.round(got.reduce((t,id)=>t+val(id),0)/Math.max(1, got.length)); };
-  const docs = (a.docs||[]).length;
-  const lev = {
-    income: avg(["sources","steady"]),
-    surplus: avg(["left","first","spend","social"]),
-    safety: avg(["runway","cover","emergency"]),
-    debt: avg(["debtshare","borrow","hidden"]),
-    productive: avg(["where","check","grow","inflation"]),
-    legacy: a.tonight != null ? Math.round(0.2*val("talk") + 0.2*val("tonight") + 0.15*val("zakat") + 0.45*(docs/6*100)) : Math.round(0.35*val("talk") + 0.65*(docs/6*100))
-  };
-  let score = Math.round(Object.keys(WEIGHTS).reduce((t,k)=>t+lev[k]*WEIGHTS[k]/100,0));
-  const capped = lev.surplus <= 10 && score > 34;
-  if (capped) score = 34;
+  const sc = Q.filter(q => !q.setup);
+  const lev = {};
+  Object.keys(WEIGHTS).forEach(p => {
+    const qs = sc.filter(q => q.part === p && answered(q, a));
+    const tw = qs.reduce((t, q) => t + q.w, 0);
+    lev[p] = tw ? Math.round(qs.reduce((t, q) => t + q.w * qv(q, a), 0) / tw) : 0;
+  });
+  const raw = Math.round(Object.keys(WEIGHTS).reduce((t,k)=>t+lev[k]*WEIGHTS[k]/100,0));
+  const full = sc.filter(q => !q.quick).every(q => answered(q, a));
+  const docs = a.docs || [];
+  let score = raw;
+  const notes = [];
+  const cap = (n, id, title, text) => { if (score > n) { score = n; notes.push({id, n, title, text}); } };
+  if (a.left === 0 || lev.surplus <= 10) cap(34, "surplus", "Why your score stops at 34", "Almost nothing is left each month, so there's no seed to grow yet. Wealth can't build until there's a gap between money in and money out.");
+  if (a.emergency != null && a.emergency <= 35) cap(54, "liquid", "Why your score stops at 54", "An emergency today would mean borrowing. Being able to find money from your own savings within a week is what separates a steady home from a fragile one.");
+  if ((a.hidden != null && a.hidden <= 5) || (a.debtshare != null && a.debtshare <= 10)) cap(59, "debt", "Why your score stops at 59", "Debt is taking a large share of your income, or part of it is not shared at home. Bringing every debt into the open is the first step.");
+  if (raw >= 80 && score >= 80) {
+    const gate = a.runway >= 85 && docs.includes("wasiyyah") && docs.includes("register");
+    if (!gate) cap(79, "harvest", "Why your score stops at 79", "Harvest needs three things in place: at least three months of cushion, a written wasiyyah (Islamic will), and a written list of what you own and owe.");
+    else if (!full) cap(79, "quick", "Harvest unlocks after the deeper questions", "You are close to Harvest. Answer the deeper questions to confirm it.");
+  }
   const weakest = TIE.slice().sort((x,y)=> lev[x]-lev[y] || TIE.indexOf(x)-TIE.indexOf(y))[0];
   const factors = {S:lev.surplus, T:Math.round((lev.safety+lev.debt)/2), P:lev.productive, G:lev.legacy};
-  return {score, stage:stageOf(score), lev, weakest, capped, factors};
+  return {score, raw, stage:stageOf(score), lev, weakest, capped: notes.some(n=>n.id==="surplus"), notes, full, factors};
 }
+/* =================== REPORT: strengths, next moves and personal insights =================== */
+const lowerFirst = t => t.charAt(0).toLowerCase() + t.slice(1);
+function report(r, a){
+  const rows = Q.filter(q => !q.setup && answered(q, a)).map(q => ({q, v: qv(q, a), pts: Math.round(q.w * (100 - qv(q, a)) / 100)}));
+  let strengths = rows.filter(x => x.v >= 75).sort((x, y) => y.v * y.q.w - x.v * x.q.w).slice(0, 3);
+  if (strengths.length < 3) strengths = strengths.concat(rows.filter(x => x.v >= 55 && x.v < 75 && !strengths.includes(x)).sort((x, y) => y.v - x.v).slice(0, 3 - strengths.length));
+  const gaps = rows.filter(x => x.v < 75).sort((x, y) => y.pts - x.pts || x.v - y.v).slice(0, 3);
+  const best = Object.keys(PARTS).sort((x, y) => r.lev[y] - r.lev[x])[0];
+  const gap1 = gaps.find(x => x.q.part === r.weakest) || gaps[0];
+  const diagnosis = gap1 ? `${PARTS[best].name} is your strongest part. ${PARTS[r.weakest].name} is where your next steps matter most: ${lowerFirst(gap1.q.gp)}.` : "Everything you answered is in good shape. Keep it that way.";
+  const d = a.docs || [], band = a.band;
+  const ins = [];
+  const add = (cond, t, text) => { if (cond) ins.push({t, d: text}); };
+  add(a.runway <= 30 && (a.support <= 67 || a.social <= 50) && a.runway != null, "Generous heart, exposed home", "You support family and community faithfully, yet your home has less than a month of cushion. A fixed monthly amount for giving and support lets you keep giving from overflow, not from your own family's safety net.");
+  add(band >= 3 && a.left != null && a.left <= 15, "Strong income, little kept", "Money comes in, but almost none of it stays. This is common at higher incomes. Seeing where it goes, and smoothing big yearly bills into monthly amounts, frees cash without earning a naira more.");
+  add(a.where === 40 && a.emergency != null && a.emergency <= 35, "Land-rich, cash-short", "Much of your wealth sits in land or property, yet you could not find money quickly in an emergency. Building a cash cushion beside your property makes the property safe to keep.");
+  add(a.riba != null && a.riba >= 75 && (a.inflation <= 20 || a.where <= 15), "Interest-free, but not yet growing", "Keeping your finances free of interest honours your values. Cash left idle loses value as prices rise, so the next step is putting money above your cushion into checked, halal places that can grow.");
+  add(a.runway != null && a.runway <= 30 && a.cover === 0, "One illness from borrowing", "With a thin cushion and no health cover, one hospital bill could undo months of progress. Health cover is often the cheapest big protection a family can add.");
+  add((a.first >= 55 || a.where >= 100 || a.runway >= 60) && !d.includes("wasiyyah"), "Wealth built, wasiyyah missing", "You have started building real wealth. Without a written wasiyyah (Islamic will), the law, not your wishes, decides who gets what. A will, drawn up with a lawyer, is the single biggest protection for what you have built.");
+  add(a.tonight != null && a.tonight <= 20, "Hard to reach if the earner is gone", "If the main earner died tonight, your family could wait months to reach your money. A shared list of accounts and documents, kept somewhere both spouses can find, solves most of this in one weekend.");
+  add(a.hidden != null && a.hidden <= 40 && a.talk != null && a.talk <= 40, "Money you don't talk about weighs more", "Debt that isn't shared, and money that is only discussed in a crisis, quietly strain a home. A calm monthly money conversation, with every debt written on one page, brings relief quickly.");
+  add(a.check === 5, "Check before you trust", "A trusted person is not a licence. Before any money moves, check who runs the investment, whether the regulator licenses it, and whether it is halal.");
+  add(a.zakat != null && a.zakat <= 30 && (a.runway >= 60 || a.where >= 100), "Zakat clarity", "You hold wealth that may be zakatable, but your zakat isn't yet calculated each year. A simple yearly worksheet gives certainty and peace of mind.");
+  add(r.score >= 60 && d.includes("register") && d.includes("wasiyyah") && a.tonight >= 55, "Built to last", "Your family has the records, the will and the access that let wealth outlive its builder. Review it once a year as life changes.");
+  return {strengths, gaps, diagnosis, insights: ins.slice(0, 4)};
+}
+
 const levelWord = v => v < 35 ? {w:"Weak", c:"var(--survive)"} : v < 60 ? {w:"Getting there", c:"var(--stabilise)"} : v < 80 ? {w:"Good", c:"var(--build)"} : {w:"Strong", c:"var(--legacy)"};
 
 /* =================== ACTIONS (Fix / Grow / Protect) =================== */
@@ -225,7 +313,7 @@ const SLIDES = [
    body:()=>`<p>Eb'rahim Durosimi</p><div class="join-qr"><div class="qrbox" data-qr></div><div class="stack"><span class="label">Open SeedLine on your phone</span><span class="join-url">${esc(JOIN.replace(/^https?:\/\//,""))}</span></div></div>`,
    notes:"Welcome. Before I say anything about money, I want every one of you to open this link. We start with you, not with theory."},
   {id:"take", presenter:true, kick:"Step 1 · 6 minutes", title:"Before I teach anything, let's find out where you are.",
-   body:()=>`<p>Twenty quick questions. No exact figures. Completely anonymous. You'll get a score from 0 to 100 and see which part of your money is holding you back.</p><div class="join-qr"><div class="qrbox" data-qr></div><span class="join-url">${esc(JOIN.replace(/^https?:\/\//,""))}</span></div>`,
+   body:()=>`<p>Fifteen quick questions, with a deeper round if you want more. No exact figures. Completely anonymous. You'll get a score from 0 to 100 and see which part of your money is holding you back.</p><div class="join-qr"><div class="qrbox" data-qr></div><span class="join-url">${esc(JOIN.replace(/^https?:\/\//,""))}</span></div>`,
    notes:"Give them 4–5 minutes. Encourage couples to do it together on one phone. Then move to the live board."},
   {id:"room", presenter:true, kick:"Live", title:"This is where our room stands right now", body:()=>`<div data-room></div>`,
    notes:"Read the board out loud. Where is the biggest cluster? What is the most common weakest part? Say: nobody here is being judged. This is a starting line."},
@@ -301,7 +389,7 @@ const SLIDES = [
 ];
 
 
-export { STAGES, stageOf, PARTS, TIE, WEIGHTS, SEED, CUR, Q, SCORED, compute, levelWord, BUCKETS, ACTIONS, roadmap, TRACKS, LESSONS, SITTINGS, CASE, caseR, SLIDES, seedCards };
+export { STAGES, stageOf, PARTS, TIE, WEIGHTS, SEED, CUR, Q, SCORED, QUICK_N, QUICK_SCORED, answered, qv, report, compute, levelWord, BUCKETS, ACTIONS, roadmap, TRACKS, LESSONS, SITTINGS, CASE, caseR, SLIDES, seedCards };
 
 export const REFS = {
  1:["Qur'an 17:26–27 (meaning): give to relatives and the poor, and do not waste","General household finance practice"],

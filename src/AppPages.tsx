@@ -4,7 +4,7 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import { PlantIcon, STAGE_TONE } from "./Row";
 import { Ic } from "./site";
 import { AppTop, Html, Fine } from "./ui";
-import { STAGES, PARTS, SEED, CUR, Q, SCORED, compute, levelWord, BUCKETS, roadmap, TRACKS, LESSONS, SITTINGS, SLIDES, REFS, APPROVAL, ROOM, ORIGIN, money } from "./content";
+import { STAGES, PARTS, SEED, CUR, Q, SCORED, QUICK_N, QUICK_SCORED, compute, levelWord, BUCKETS, roadmap, TRACKS, LESSONS, SITTINGS, SLIDES, REFS, APPROVAL, ROOM, ORIGIN, money } from "./content";
 import { load, save, useStore, result, saveCheck, api, subscribePush, uuid } from "./store";
 
 const fmt = (d, o) => new Date(d).toLocaleDateString(undefined, o || { weekday: "short", day: "numeric", month: "short" });
@@ -29,10 +29,13 @@ const SUGGEST_COUNTRY = (() => { try { const tz = Intl.DateTimeFormat().resolved
 export function Check() {
   const nav = useNavigate();
   const r = result();
-  const [answers, setAnswers] = useState(() => load("draft", {}) || {});
+  const loc = useLocation();
+  const deeper = !!(r && new URLSearchParams(loc.search).get("deeper"));
+  const [answers, setAnswers] = useState(() => (deeper ? r.last.answers : load("draft", {})) || {});
   const firstGap = Q.findIndex(q => answers[q.id] == null);
   const partial = answers.country && firstGap > 0;
-  const [step, setStep] = useState(-1);
+  const [step, setStep] = useState(deeper ? QUICK_N : -1);
+  const [cp, setCp] = useState(false);
   const [busy, setBusy] = useState(false);
   const setA = (next) => { setAnswers(next); save("draft", next); };
 
@@ -50,9 +53,9 @@ export function Check() {
       <div className="ck-hero">
         <span className="rs-eyebrow">Family wealth check</span>
         <h1>Where does your home stand today?</h1>
-        <p>Twenty questions about six parts of your family's money. Some will make you think. Answer honestly.</p>
+        <p>Fifteen quick questions about six parts of your family's money. Some will make you think. Answer honestly. Want a fuller picture? You can go deeper afterwards.</p>
         <ol className="ck-journey" aria-label="Your SeedLine journey"><li className="done"><i><Ic n="check" s={12} w={3} /></i>Opened SeedLine</li><li className="now"><i>2</i>Family check</li><li><i>3</i>Your plan</li><li><i>4</i>Grow</li></ol>
-        <div className="ck-pills"><span><Ic n="pulse" s={15} />6 minutes</span><span><Ic n="ranges" s={15} />Ranges only</span><span><Ic n="lock" s={15} />Private</span></div>
+        <div className="ck-pills"><span><Ic n="pulse" s={15} />About 6 minutes</span><span><Ic n="ranges" s={15} />Ranges only</span><span><Ic n="lock" s={15} />Private</span></div>
         <button className="btn gold block lg" onClick={() => { if (partial) setStep(firstGap); else { setA({}); setStep(0); } }}>{partial ? "Continue my check" : r ? "Take it again" : "Start my check"}<Ic n="arrow" s={18} /></button>
       </div>
       <div className="ck-parts">{Object.entries(PARTS).map(([k, p], i) => <div key={k} style={{ "--t": ["#13306B", "#1E7A4E", "#2A4FA8", "#B4472A", "#0F6E6E", "#B98A1F"][i] }}><i>{i + 1}</i><span><b>{p.name}</b><small>{p.plain}</small></span></div>)}</div>
@@ -62,19 +65,37 @@ export function Check() {
 
   const q = Q[step];
   const opts = q.opts === "bands" ? CUR[answers.country || "NG"].bands.map((l, i) => ({ l, v: i })) : q.opts;
-  const idx = Q.slice(0, step + 1).filter(x => !x.setup).length;
-  const pct = Math.round((step + 1) / (Q.length + 1) * 100);
+  const inDeep = step >= QUICK_N;
+  const flow = inDeep ? Q.slice(QUICK_N) : Q.slice(0, QUICK_N), fi = inDeep ? step - QUICK_N : step;
+  const idx = flow.slice(0, fi + 1).filter(x => !x.setup).length;
+  const total = inDeep ? SCORED - QUICK_SCORED : QUICK_SCORED;
+  const pct = Math.round((fi + 1) / (flow.length + 1) * 100);
   const cur = answers[q.id];
+  const finish = (next) => { setBusy(true); saveCheck(next); setTimeout(() => nav("/app", { state: { animate: true } }), 1600); };
   const advance = (next) => {
+    if (step === QUICK_N - 1 && Q.slice(QUICK_N).some(x => next[x.id] == null)) { setCp(true); window.scrollTo(0, 0); return; }
     if (step < Q.length - 1) { setStep(step + 1); window.scrollTo(0, 0); }
-    else { setBusy(true); saveCheck(next); setTimeout(() => nav("/app", { state: { animate: true } }), 1600); }
+    else finish(next);
   };
+  if (cp) return (
+    <div className="app">
+      <AppTop />
+      <div className="ck-hero">
+        <span className="rs-eyebrow">Quick check complete</span>
+        <h1>Your result is ready.</h1>
+        <p>See your score now, or answer {SCORED - QUICK_SCORED} more questions (about 4 minutes) for a fuller picture, sharper personal insights, and the chance to reach Harvest.</p>
+        <button className="btn gold block lg" onClick={() => finish(answers)}>See my result<Ic n="arrow" s={18} /></button>
+        <button className="btn ghost block lg" onClick={() => { setCp(false); setStep(QUICK_N); window.scrollTo(0, 0); }}>Go deeper · {SCORED - QUICK_SCORED} more questions</button>
+        <button className="btn ghost block" onClick={() => setCp(false)}>← Change an answer</button>
+      </div>
+    </div>
+  );
   return (
     <div className="app">
       <AppTop />
-      <div className="ck-top"><button className="ck-back" onClick={() => setStep(step - 1)} aria-label="Back">←</button><div className="ck-track" role="progressbar" aria-label="Progress" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}><i className="done head" title="You started" />{Q.map((x, i) => <i key={x.id} className={i < step ? "done" : i === step ? "now" : ""} />)}</div><span className="ck-count tnum">{q.setup ? "Setup" : `${idx}/${SCORED}`}</span></div>
+      <div className="ck-top"><button className="ck-back" onClick={() => setStep(step - 1)} aria-label="Back">←</button><div className="ck-track" role="progressbar" aria-label="Progress" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}><i className="done head" title="You started" />{flow.map((x, i) => <i key={x.id} className={i < fi ? "done" : i === fi ? "now" : ""} />)}</div><span className="ck-count tnum">{q.setup ? "Setup" : `${idx}/${total}`}</span></div>
       <section className="ck-q" key={q.id}>
-        <span className="ck-chip" style={{ "--t": q.setup ? "#4A556B" : ["#13306B", "#1E7A4E", "#2A4FA8", "#B4472A", "#0F6E6E", "#B98A1F"][Object.keys(PARTS).indexOf(q.part)] }}>{q.setup ? q.tag : `${PARTS[q.part].name} · ${idx} of ${SCORED}`}</span>
+        <span className="ck-chip" style={{ "--t": q.setup ? "#4A556B" : ["#13306B", "#1E7A4E", "#2A4FA8", "#B4472A", "#0F6E6E", "#B98A1F"][Object.keys(PARTS).indexOf(q.part)] }}>{q.setup ? q.tag : `${inDeep ? "Going deeper · " : ""}${PARTS[q.part].name} · ${idx} of ${total}`}</span>
         <h2 className="qtitle" id="qh">{money(q.q, answers.country)}</h2>
         {q.help && <p className="muted">{money(q.help, answers.country)}</p>}
         <div className="opts" role="group" aria-labelledby="qh">
@@ -87,7 +108,7 @@ export function Check() {
             }}><i className="dot" /><span>{o.l}{o.s && <small>{money(o.s, answers.country)}</small>}</span>{sug && <em className="opt-sug">Suggested</em>}</button>;
           })}
         </div>
-        {q.multi && <button className="btn block" onClick={() => { const next = { ...answers, docs: answers.docs || [] }; setA(next); advance(next); }}>{(cur || []).length ? "See my result" : "None of these yet · see my result"}</button>}
+        {q.multi && <button className="btn block" onClick={() => { const next = { ...answers, docs: answers.docs || [] }; setA(next); advance(next); }}>{(cur || []).length ? "Continue" : "None of these yet · continue"}</button>}
       </section>
     </div>
   );

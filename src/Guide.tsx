@@ -6,7 +6,7 @@ import { Brand } from "./ui";
 import { PARTS } from "./content";
 
 const STEPS = [
-  { id: "check", t: "Take the family check", lede: "Twenty simple questions about six parts of your money. It takes about six minutes. Couples can do it together on one phone.",
+  { id: "check", t: "Take the family check", lede: "Fifteen simple questions about six parts of your money. It takes about six minutes. Want more? Go deeper with 11 more questions for a fuller report. Couples can do it together on one phone.",
     dl: [["What you do", "Pick the answer closest to your home. Ranges only: no exact salaries, no account numbers."], ["What you get", "A score from 0 to 100 and your stage: Surviving, Stabilising, Building or Legacy."], ["Good to know", "Singles are welcome. Answer for yourself."]],
     mock: () => <><Row grow={.2} style={{ height: 120 }} /><span className="chip">What you keep · 3 of 20</span><b className="serif" style={{ fontSize: 22, lineHeight: 1.15 }}>At the end of a normal month, how much is left?</b>{["Nothing, we run out", "Almost nothing", "A little: about ₦5,000 to ₦10,000 of every ₦100,000", "A good amount: about ₦10,000 to ₦20,000"].map((o, i) => <div key={o} className="opt" style={{ minHeight: 44, padding: "9px 12px", fontSize: 13 }} aria-pressed={i === 2}><i className="dot" /><span>{o}</span></div>)}</> },
   { id: "read", t: "Read your line", lede: "Your result page explains itself, from the big picture down to the detail. Here's what each part means.",
@@ -39,7 +39,7 @@ export default function Guide() {
       <header className="gutter" style={{ paddingTop: "calc(18px + env(safe-area-inset-top, 0px))" }}><div className="container row" style={{ justifyContent: "space-between" }}><Brand /><Link className="btn sm" to="/app/check">Start the check</Link></div></header>
       <section className="gutter" style={{ paddingBlock: "56px 24px" }}><div className="container stack" style={{ gap: 16, maxWidth: 820 }}>
         <span className="kicker">How SeedLine works</span>
-        <h1 className="h-lg">From a four-minute check to a family that keeps growing.</h1>
+        <h1 className="h-lg">From a six-minute check to a family that keeps growing.</h1>
         <p className="lede muted">SeedLine walks your family through six simple steps. You can stop and come back at any point; everything saves on your phone.</p>
       </div></section>
       <section className="gutter" style={{ paddingBottom: 80 }}><div className="container guide">

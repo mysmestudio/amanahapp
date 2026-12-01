@@ -6,15 +6,16 @@ import { motion, AnimatePresence, animate } from "framer-motion";
 import { QRCodeCanvas } from "qrcode.react";
 import { PlantIcon, STAGE_TONE } from "./Row";
 import { AppTop, Fine } from "./ui";
-import { STAGES, PARTS, SEED, CUR, levelWord, roadmap, ORIGIN } from "./content";
+import { STAGES, PARTS, SEED, CUR, levelWord, roadmap, report, ORIGIN } from "./content";
 import { load, save, useStore, result, api } from "./store";
 import { partSays } from "./AppPages";
 import { drawCertificate, canvasBlob } from "./cert";
 import { Ic } from "./site";
 
-const STEPS = ["Score", "Celebrate", "Six parts", "Why", "Next"];
+const STEPS = ["Score", "Celebrate", "Six parts", "Insights", "Why", "Next"];
 const STRENGTH = { income: "Steady income", surplus: "Keeps money", safety: "Strong cushion", debt: "Low debt", productive: "Money at work", legacy: "Ready to pass on" };
 const fmtDate = d => new Date(d).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
+const SCORED_DEEP = 11;
 const stageIdxOf = st => STAGES.findIndex(s => s.id === st.id);
 
 function Ring({ value, size = 180, stroke = 14, tone = "#D9A93A", delay = .2 }) {
@@ -69,7 +70,8 @@ function ScoreStep({ r, prev, go }) {
         <div className="rs-tile"><small>Next goal</small><p>{st.next}</p></div>
         <div className="rs-tile gold"><small>{toNext > 0 ? `${toNext} points to ${STAGES[si + 1].plant}` : "You've reached Harvest"}</small><p>{st.focus}</p></div>
       </div>
-      {r.capped && <Info title="Why your score stops at 34">Almost nothing is left each month, so there's no seed to grow yet. Wealth can't build until there's a gap between money in and money out.</Info>}
+      {r.notes.map(n => <Info key={n.id} title={n.title}>{n.text}</Info>)}
+      {!r.full && <Link to="/app/check?deeper=1" className="rs-deeper"><span><b>This is your quick score</b><small>Answer {SCORED_DEEP} more questions for a fuller picture, sharper insights, and the chance to reach Harvest.</small></span><Ic n="arrow" s={18} /></Link>}
       <button className="btn block lg" onClick={() => go(1)}>Celebrate my result <Ic n="arrow" s={18} /></button>
     </div>
   );
@@ -167,7 +169,24 @@ function PartsStep({ r, go }) {
           );
         })}
       </div>
-      <button className="btn ghost block" onClick={() => go(3)}>Next: why it matters <Ic n="arrow" s={18} /></button>
+      <button className="btn ghost block" onClick={() => go(3)}>Next: your insights <Ic n="arrow" s={18} /></button>
+    </div>
+  );
+}
+
+/* ---------- 3b. insights ---------- */
+function InsightsStep({ r, go }) {
+  const a = r.last.answers, rp = report(r, a);
+  return (
+    <div className="rs-stack">
+      <div className="rs-head"><span className="rs-eyebrow dark">Your family report</span><h2>What your answers say.</h2></div>
+      <div className="rs-diag"><small>In one sentence</small><p>{rp.diagnosis}</p></div>
+      {rp.strengths.length > 0 && <div className="rs-sec"><h3>What is already protecting you</h3>{rp.strengths.map(x => <div key={x.q.id} className="rs-li good"><i><Ic n="check" s={14} w={3} /></i><span>{x.q.st}</span></div>)}</div>}
+      {rp.gaps.length > 0 && <div className="rs-sec"><h3>Your biggest next moves</h3>{rp.gaps.map(x => <div key={x.q.id} className="rs-li move"><i><Ic n="arrow" s={14} w={3} /></i><span>{x.q.gp}<small>Up to {x.pts} points available</small></span></div>)}</div>}
+      {rp.insights.length > 0 && <div className="rs-sec"><h3>Patterns we noticed</h3>{rp.insights.map(i => <div key={i.t} className="rs-insight"><b>{i.t}</b><p>{i.d}</p></div>)}</div>}
+      <div className="rs-bench"><small>For context</small><p>Inflation was 14.06% in October 2026, so cash left idle loses about 12% of its buying power in a year.</p><span>Source: National Bureau of Statistics, October 2026.</span></div>
+      {!r.full && <Link to="/app/check?deeper=1" className="rs-deeper"><span><b>Go deeper</b><small>{SCORED_DEEP} more questions unlock sharper insights and Harvest.</small></span><Ic n="arrow" s={18} /></Link>}
+      <button className="btn ghost block" onClick={() => go(4)}>Next: why it matters <Ic n="arrow" s={18} /></button>
     </div>
   );
 }
@@ -203,7 +222,7 @@ function WhyStep({ r, go }) {
       </div>
       <Info title="What each letter is built from">{Object.entries(SEED).map(([k, s]) => `${k}, ${s.name}: ${s.built}.`).join(" ")}</Info>
       {band && <Info title="Where's my income in this?" dark>You told us about {band} comes in each month. That number is not in your score at all, on purpose. Income passes through your hands; wealth is what you keep, protect, put to work and pass on.</Info>}
-      <button className="btn ghost block" onClick={() => go(4)}>Next: what to do now <Ic n="arrow" s={18} /></button>
+      <button className="btn ghost block" onClick={() => go(5)}>Next: what to do now <Ic n="arrow" s={18} /></button>
     </div>
   );
 }
@@ -264,7 +283,7 @@ export function Home() {
         <div className="rs-welcome-plants">{[0, 1, 2, 3].map(i => <motion.span key={i} initial={{ y: 30, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: .2 + i * .12 }}><PlantIcon stage={i} size={56} tile /></motion.span>)}</div>
         <span className="rs-eyebrow">Step 1 of 4 done · you're in</span>
         <h1>{load("name") ? `${load("name")}, let's` : "Let's"} see where your family stands.</h1>
-        <p>Twenty questions, about six minutes. You'll get your score, your stage, a certificate, and the one part holding your home back.</p>
+        <p>Fifteen quick questions, about six minutes. You'll get your score, your stage, a certificate, and the one part holding your home back.</p>
         <Link className="btn gold block lg" to="/app/check">Start the family check <Ic n="arrow" s={18} /></Link>
       </div>
       <div className="rs-two">
@@ -289,8 +308,9 @@ export function Home() {
           {step === 0 && <ScoreStep r={r} prev={prev} go={go} />}
           {step === 1 && <CelebrateStep r={r} go={go} />}
           {step === 2 && <PartsStep r={r} go={go} />}
-          {step === 3 && <WhyStep r={r} go={go} />}
-          {step === 4 && <NextStep r={r} history={history} />}
+          {step === 3 && <InsightsStep r={r} go={go} />}
+          {step === 4 && <WhyStep r={r} go={go} />}
+          {step === 5 && <NextStep r={r} history={history} />}
         </motion.div>
       </AnimatePresence>
     </div>
