@@ -112,8 +112,8 @@ function Story() {
                   {end ? <>
                     <span className="lp-story-range">Seed, sprout, stalk or harvest?</span>
                     <h2 className="lp-story-name idea end">Where does your family stand <span>today?</span></h2>
-                    <p className="lp-story-end">Six minutes. No exact figures. A clear next step.</p>
-                    <Link to="/start" className="btn gold hx-btn">Start free<Ic n="arrow" s={20} /></Link>
+                    <p className="lp-story-end">About six minutes. No exact figures. A clear next step.</p>
+                    <Link to="/start" className="btn gold hx-btn">Take the Family Check<Ic n="arrow" s={20} /></Link>
                   </> : idea ? <>
                     <span className="lp-story-range">Why your income isn't in your score</span>
                     <h2 className="lp-story-name idea">Income is <span>not</span> wealth.</h2>
@@ -134,12 +134,48 @@ function Story() {
             </div>
           </div>
           <div className="lp-story-foot">
-            {!end ? <Link to="/start" className={"btn " + (dark ? "light" : "")}>Find your stage · 6 min<Ic n="arrow" s={18} /></Link> : <span />}
+            {!end ? <Link to="/start" className={"btn " + (dark ? "light" : "")}>Take the Family Check · 6 min<Ic n="arrow" s={18} /></Link> : <span />}
             <span className="lp-story-hint">{end ? "Free for families · No sign-up" : "Keep scrolling"}</span>
           </div>
         </div>
       </motion.div>
     </section>
+  );
+}
+
+/* ---------- value propositions ---------- */
+const PROPS = [
+  { n: "01", icon: "pulse", tone: "#B4472A", t: "See the whole picture", d: "Know exactly where your family stands today: what you keep, what you owe and what is already working. No exact figures needed.", tag: "SeedLine Family Check · free" },
+  { n: "02", icon: "family", tone: "#13306B", t: "Plan it together", d: "Husband and wife, one plan. A clear next step for the month ahead, chosen for your family and not copied from anyone else's.", tag: "Your 30-day plan" },
+  { n: "03", icon: "trend", tone: "#B98A1F", t: "Grow it, protect it, pass it on", d: "Build savings, put money to work with care, protect your family, and learn how wealth reaches the people you love, in line with Islamic inheritance.", tag: "Lessons, tools and trusted institutions" }
+];
+const PROMISES = [
+  ["coins", "Your money stays yours", "It's held by you, or by a licensed institution you choose. SeedLine never holds your money."],
+  ["scale", "Honest guidance", "Shaped by your family's needs and Shariah principles, and nothing else. No institution pays to be recommended."],
+  ["doc", "Clear about cost", "You'll always know what our services cost and how SeedLine earns."],
+  ["lock", "Private by default", "Your family's information is kept secure and shared only when you say so."]
+];
+
+function Props() {
+  return (
+    <section className="lp-sec"><div className="lp-wrap">
+      <motion.div className="lp-head" {...rise}>
+        <span className="lp-eyebrow">What a family office does</span>
+        <h2>Now within reach<br />of <span className="lp-gold-u">your family.</span></h2>
+        <p className="lp-lede">Wealthy families have always had a team that looks at the whole picture, plans ahead and keeps the family on course. SeedLine gives your family the same three things.</p>
+      </motion.div>
+      <div className="lp-props">
+        {PROPS.map((p, i) => (
+          <motion.article key={p.n} className="lp-prop" style={{ "--t": p.tone }} {...rise} transition={{ duration: .6, delay: i * .1, ease: [.16, 1, .3, 1] }}>
+            <div className="lp-prop-top"><span className="lp-prop-n tnum">{p.n}</span><span className="lp-prop-ic"><Ic n={p.icon} s={26} /></span></div>
+            <h3>{p.t}</h3>
+            <p>{p.d}</p>
+            <span className="lp-prop-tag"><i />{p.tag}</span>
+          </motion.article>
+        ))}
+      </div>
+      <motion.div className="lp-props-foot" {...rise}><Link to="/how-it-works" className="lp-textlink">See how it works<Ic n="arrow" s={16} /></Link></motion.div>
+    </div></section>
   );
 }
 
@@ -150,21 +186,20 @@ export default function Landing() {
   const [listing, setListing] = useState(false);
   const named = !!load("onboarded");
   const checkTo = "/start";
-  const checkLabel = r ? `Open my SeedLine · ${r.score}` : named ? "Open my SeedLine" : "Start free";
+  const checkLabel = r ? `Open my SeedLine · ${r.score}` : named ? "Open my SeedLine" : "Take the free Family Check";
   return (
     <div className="lp">
       <SiteNav dark />
 
-      {/* hero: bold, solid, calm */}
+      {/* hero: hope first, one action */}
       <section className="hx"><div className="lp-wrap hx-in">
         <motion.div className="hx-copy" initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: .8, ease: [.16, 1, .3, 1] }}>
           <span className="hx-eyebrow">Your family office, online</span>
-          <h1>Grow your family's <span>wealth.</span></h1>
-          <p>See where your family stands. Grow from there, together.</p>
-          <span className="hx-made"><i />Developed for the MSMMI Marriage Workshop 2026</span>
+          <h1>Your family's wealth, <span>planned together.</span></h1>
+          <p>SeedLine brings the benefits of a family office within reach of your family.</p>
           <div className="hx-cta">
             <Link to={checkTo} className="btn gold hx-btn">{checkLabel}<Ic n="arrow" s={20} /></Link>
-            <span className="hx-note">Free for families · No sign-up · 6 minutes</span>
+            <span className="hx-note">Free for families · No sign-up · About 6 minutes</span>
           </div>
         </motion.div>
         <motion.div initial={{ opacity: 0, scale: .94 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 1, delay: .2, ease: [.16, 1, .3, 1] }}>
@@ -172,16 +207,52 @@ export default function Landing() {
         </motion.div>
       </div></section>
 
+      {/* three value propositions */}
+      <Props />
+
       {/* pinned story */}
       <Story />
 
-      {/* trust strip */}
-      <section className="lp-trustbar"><div className="lp-wrap lp-trustbar-in">
-        {[["lock", "Private by default", "Your answers stay on your phone."], ["ranges", "Ranges, not figures", "No account numbers. No exact salaries."], ["equal", "No paid rankings", "We educate. Institutions serve."]].map(([n, t, d]) => (
-          <div key={t}><span className="lp-sq"><Ic n={n} /></span><span><b>{t}</b><small>{d}</small></span></div>
-        ))}
-        <Link to="/trust" className="lp-textlink">How we protect your family <Ic n="arrow" s={16} /></Link>
+      {/* how we work */}
+      <section className="lp-sec alt"><div className="lp-wrap">
+        <motion.div className="lp-head" {...rise}>
+          <span className="lp-eyebrow">How we work</span>
+          <h2>Four promises<br />to every family.</h2>
+        </motion.div>
+        <div className="lp-promises">
+          {PROMISES.map(([n, t, d], i) => (
+            <motion.div key={t} className="lp-promise" {...rise} transition={{ duration: .6, delay: i * .08, ease: [.16, 1, .3, 1] }}>
+              <span className="lp-sq gold"><Ic n={n} /></span>
+              <b>{t}</b>
+              <small>{d}</small>
+            </motion.div>
+          ))}
+        </div>
+        <motion.div className="lp-props-foot" {...rise}><Link to="/trust" className="lp-textlink">How we protect your family's information<Ic n="arrow" s={16} /></Link></motion.div>
       </div></section>
+
+      {/* about teaser */}
+      <section className="lp-sec"><div className="lp-wrap lp-about-tease">
+        <motion.div {...rise}>
+          <span className="lp-eyebrow">About SeedLine</span>
+          <h2>Every family deserves<br />a family office.</h2>
+        </motion.div>
+        <motion.div className="lp-about-tease-r" {...rise}>
+          <p className="lp-lede">SeedLine began in November 2026 at the MSMMI Marriage Workshop in Lagos, where couples sat down to look at their family's money together. That conversation is what we want to start in every home.</p>
+          <Link to="/about" className="btn">Read our story<Ic n="arrow" s={18} /></Link>
+        </motion.div>
+      </div></section>
+
+      {/* closing band */}
+      <section className="lp-close lp-close-blue"><div className="lp-wrap lp-close-in">
+        <div>
+          <h2>Every harvest starts with a seed. <span className="lp-gold-t">Plant yours today.</span></h2>
+          <p>About six minutes. No exact figures. A clear next step for your family.</p>
+        </div>
+        <Link to={checkTo} className="btn gold hx-btn">{checkLabel}<Ic n="arrow" s={20} /></Link>
+      </div>
+      <div className="lp-close-field" aria-hidden="true">{Array.from({ length: 34 }, (_, k) => <i key={k} style={{ "--h": `${34 + ((k * 37) % 62)}px`, "--k": k }} />)}</div>
+      </section>
 
       <SiteFooter onList={() => setListing(true)} />
       <ListingModal open={listing} onClose={() => setListing(false)} />
