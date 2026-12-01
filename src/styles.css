@@ -373,6 +373,7 @@ input[type=email],input[type=time],input[type=number],input[type=text]{width:100
 html{zoom:var(--zf)}
 /* keep full-viewport sections filling the real screen when zoomed */
 html .hx{min-height:calc(100svh / var(--zf) - 68px)}
+html .hz{min-height:calc(100svh / var(--zf) - 84px)}
 html .lp-story-pin{height:calc(100svh / var(--zf))}
 html .st-arch{min-height:min(640px, calc(100svh / var(--zf) - 40px))}
 html .room-page,html .ashell{min-height:calc(100svh / var(--zf))}
