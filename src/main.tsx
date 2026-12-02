@@ -7,6 +7,7 @@ import { Services, Principles, Faq, HowItWorks } from "./Pages";
 import Institutions from "./Institutions";
 import Trust from "./Trust";
 import About from "./About";
+import { Contact, Book } from "./Forms";
 import Start from "./Start";
 import TwoSides from "./TwoSides";
 import { AppShell } from "./ui";
@@ -42,6 +43,8 @@ createRoot(document.getElementById("root")!).render(
         <Route path="/services" element={<Services />} />
         <Route path="/principles" element={<Principles />} />
         <Route path="/faq" element={<Faq />} />
+        <Route path="/contact" element={<Contact />} />
+        <Route path="/book" element={<Book />} />
         <Route path="/about" element={<About />} />
         <Route path="/app" element={<AppShell />}>
           <Route index element={<Home />} />

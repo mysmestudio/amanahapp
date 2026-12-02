@@ -29,7 +29,8 @@ export function Services() {
       <section className="lp-sec"><div className="lp-wrap">
         <div className="lp-head"><span className="lp-eyebrow">Paid · one-off</span><h2>The Family Wealth Plan.</h2>
           <p className="lp-lede">A written plan for your family: cash flow, cushion, protection gaps, goals, zakat and Islamic inheritance. ₦75,000, one-off.</p>
-          <p className="lp-lede">Start with the free Financial Health Check. It shows where you stand before you pay for anything.</p></div>
+          <p className="lp-lede">Start with the free Financial Health Check. It shows where you stand before you pay for anything.</p>
+          <Link to="/book" className="btn gold">Book your plan · ₦75,000</Link></div>
       </div></section>
       <List alt items={[
         ["Financial Health Assessment", "Know where you stand before deciding where to go: cash flow, spending, savings, debts and what needs attention."],

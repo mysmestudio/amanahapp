@@ -90,7 +90,7 @@ export function SiteFooter({ onList }) {
             <Link to="/start" className="btn gold">Start your Financial Health Check <Ic n="arrow" s={18} /></Link>
           </div>
           <nav className="bf-cols" aria-label="Footer">
-            <div><b>SeedLine</b><Link to="/start">Get started</Link><Link to="/how-it-works">How it works</Link><Link to="/about">About us</Link><Link to="/services">Our services</Link><Link to="/principles">Our principles</Link><Link to="/faq">FAQs</Link><Link to="/two-sides">Two sides of the table</Link><Link to="/trust">Trust &amp; privacy</Link></div>
+            <div><b>SeedLine</b><Link to="/start">Get started</Link><Link to="/how-it-works">How it works</Link><Link to="/about">About us</Link><Link to="/services">Our services</Link><Link to="/principles">Our principles</Link><Link to="/faq">FAQs</Link><Link to="/book">Book a plan</Link><Link to="/contact">Contact us</Link><Link to="/two-sides">Two sides of the table</Link><Link to="/trust">Trust &amp; privacy</Link></div>
             <div><b>Institutions</b><Link to="/two-sides">Why list with us</Link>{onList ? <button onClick={onList}>Request a free listing</button> : <Link to="/two-sides">Request a free listing</Link>}</div>
             <div><b>Workshop</b><Link to="/room">Live room board</Link><Link to="/present">Session slides</Link></div>
           </nav>

@@ -24,7 +24,7 @@
 - No claim about commercial partnerships beyond being open about them.
 
 ## Not done yet
-- Contact page: needs an email address or form destination.
+- Contact and booking pages built: they open the visitor's email app. Paystack payment page link still needed.
 - Privacy, Terms, Risk Disclosure, Complaints: need legal text.
 - Trust page FAQ updated: app tools stay free, the written Family Wealth Plan is paid.
 - Footer disclaimer says education, not advice; check it against the paid plan with your lawyer.
