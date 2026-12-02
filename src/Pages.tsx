@@ -1,14 +1,23 @@
 // @ts-nocheck
 // Copy-deck pages, styled like the homepage.
+import { useState } from "react";
 import { Link } from "react-router-dom";
 import { Shell } from "./Shell";
 
 const TONES = ["var(--seed)", "var(--sprout)", "var(--navy)", "var(--harvest)", "var(--stalk)", "var(--deep)"];
-const Bands = ({ items, label }) => items.map(([t, d], i) => (
-  <section key={t} className={"in-band" + (i % 6 === 3 ? " dark" : "")} style={{ background: TONES[i % 6] }}>
-    <div className="h2-wrap"><b aria-hidden="true">{label ? label(i, t) : "0" + (i + 1)}</b><h2>{t}</h2><p>{d}</p></div>
-  </section>
-));
+function Bands({ items }) {
+  const [on, setOn] = useState(0);
+  const [t, d] = items[on];
+  return (
+    <section className="in-light white"><div className="h2-wrap in-step">
+      <div className="in-tabs">{items.map(([name], i) => <button key={name} aria-pressed={on === i} onClick={() => setOn(i)}><b>0{i + 1}</b>{name}</button>)}</div>
+      <div key={on} className={"in-feature h2-up" + (on % 6 === 3 ? " dark" : "")} style={{ background: TONES[on % 6] }} aria-live="polite">
+        <b aria-hidden="true">0{on + 1}</b><h2>{t}</h2><p>{d}</p>
+        <button onClick={() => setOn((on + 1) % items.length)}>{on + 1 === items.length ? "Start again" : "Next"} →</button>
+      </div>
+    </div></section>
+  );
+}
 const HOW = [
 ["Understand your position", "Income, expenses, savings, debts and family commitments, brought into one picture."],
         ["Find your surplus", "What you can reasonably set aside after bills, emergencies and obligations."],

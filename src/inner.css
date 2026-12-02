@@ -35,3 +35,15 @@
 .in-faq p{margin:0 0 26px;font-size:17px;line-height:1.6;opacity:.88}
 .in-form{max-width:640px;margin:0 auto;background:#fff;border-radius:32px;padding:36px;box-shadow:0 30px 60px rgba(10,26,63,.14)}
 @media (max-width:860px){.in-links{display:none}.in-head{grid-template-columns:1fr;margin-top:48px}.in-photos figure,.in-photos figure+figure{height:240px}.in-band .h2-wrap{grid-template-columns:1fr;gap:14px}.in-ticket{padding:28px}}
+.in-step{display:grid;grid-template-columns:320px 1fr;gap:24px}
+.in-tabs{display:flex;flex-direction:column;gap:8px}
+.in-tabs button{display:flex;gap:14px;align-items:center;text-align:left;min-height:60px;padding:0 20px;border-radius:18px;border:1px solid var(--line);background:#fff;color:var(--ink);font:600 16px Geist,system-ui,sans-serif;cursor:pointer}
+.in-tabs button[aria-pressed="true"]{background:var(--deep);color:#fff}
+.in-tabs b{color:#9A7318}
+.in-feature{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;min-height:420px;padding:48px;border-radius:32px;color:#fff}
+.in-feature.dark{color:var(--ink)}
+.in-feature>b{font-size:120px;font-weight:900;letter-spacing:-.06em;line-height:.9}
+.in-feature h2{margin:18px 0 0;font-size:clamp(30px,4vw,52px);font-weight:800;letter-spacing:-.04em;line-height:1}
+.in-feature p{max-width:520px;margin:18px 0 28px;font-size:20px;line-height:1.55}
+.in-feature button{min-height:48px;padding:0 24px;border:0;border-radius:999px;background:#fff;color:#0A1A3F;font:700 16px Geist,system-ui,sans-serif;cursor:pointer}
+@media (max-width:860px){.in-step{grid-template-columns:1fr}.in-tabs{flex-direction:row;overflow-x:auto}.in-tabs button{flex:none}.in-feature{padding:28px;min-height:380px}.in-feature>b{font-size:80px}}
