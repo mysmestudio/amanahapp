@@ -28,9 +28,9 @@ export default function About() {
       <SiteNav />
       <section className="lp-phero"><div className="lp-wrap lp-phero-in">
         <span className="lp-eyebrow gold">About SeedLine</span>
-        <h1>Every family deserves a family office.</h1>
-        <p className="lp-lede">SeedLine brings the benefits of a family office within reach of your family: a clear picture, a shared plan, and the confidence to grow, together.</p>
-        <div className="lp-ctas"><Link to="/start" className="btn gold">Take the free Family Check<Ic n="arrow" s={18} /></Link></div>
+        <h1>Helping families make more of what they have.</h1>
+        <p className="lp-lede">Every family deserves the chance to build a secure financial future, whatever it earns today.</p>
+        <div className="lp-ctas"><Link to="/start" className="btn gold">Start your Financial Health Check<Ic n="arrow" s={18} /></Link></div>
       </div></section>
 
       <section className="lp-sec"><div className="lp-wrap">
@@ -59,8 +59,8 @@ export default function About() {
       </div></section>
 
       <section className="lp-sec alt"><div className="lp-wrap">
-        <motion.div className="lp-head" {...rise}><span className="lp-eyebrow">Where we started</span><h2>One workshop.<br />One conversation.</h2>
-          <p className="lp-lede">SeedLine began in November 2026 at the MSMMI Marriage Workshop in Lagos, where couples sat down to look at their family's money together. That conversation is what SeedLine exists to start in every home.</p>
+        <motion.div className="lp-head" {...rise}><span className="lp-eyebrow">Where we started</span><h2>It started with<br />a simple question.</h2>
+          <p className="lp-lede">Are families intentional about their finances? At the MSMMI Marriage Workshop in Lagos in November 2026, couples looked at their income, spending, obligations and hopes together. Many families have dreams and work hard, but not everyone has the structure to turn those dreams into a plan. SeedLine was born to change that.</p>
         </motion.div>
         <motion.div className="ab-who" {...rise}>
           <span className="ab-who-av">E</span>
@@ -70,7 +70,7 @@ export default function About() {
 
       <section className="lp-close lp-close-blue"><div className="lp-wrap lp-close-in">
         <div><h2>Every harvest starts with a seed. <span className="lp-gold-t">Plant yours today.</span></h2><p>About six minutes. No exact figures. A clear next step for your family.</p></div>
-        <Link to="/start" className="btn gold hx-btn">Take the free Family Check<Ic n="arrow" s={20} /></Link>
+        <Link to="/start" className="btn gold hx-btn">Start your Financial Health Check<Ic n="arrow" s={20} /></Link>
       </div>
       <div className="lp-close-field" aria-hidden="true">{Array.from({ length: 34 }, (_, k) => <i key={k} style={{ "--h": `${34 + ((k * 37) % 62)}px`, "--k": k }} />)}</div>
       </section>

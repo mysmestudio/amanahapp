@@ -3,7 +3,7 @@ import { createRoot } from "react-dom/client";
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from "react-router-dom";
 import "./styles.css";
 import HomeV2 from "./HomeV2";
-import Guide from "./Guide";
+import { Services, Principles, Faq, HowItWorks } from "./Pages";
 import Institutions from "./Institutions";
 import Trust from "./Trust";
 import About from "./About";
@@ -34,11 +34,14 @@ createRoot(document.getElementById("root")!).render(
       <ScrollTop />
       <Routes>
         <Route path="/" element={<LegacyHash />} />
-        <Route path="/how-it-works" element={<Guide />} />
+        <Route path="/how-it-works" element={<HowItWorks />} />
         <Route path="/institutions" element={<ToDirectory />} />
         <Route path="/start" element={<Start />} />
         <Route path="/two-sides" element={<TwoSides />} />
         <Route path="/trust" element={<Trust />} />
+        <Route path="/services" element={<Services />} />
+        <Route path="/principles" element={<Principles />} />
+        <Route path="/faq" element={<Faq />} />
         <Route path="/about" element={<About />} />
         <Route path="/app" element={<AppShell />}>
           <Route index element={<Home />} />

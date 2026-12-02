@@ -76,6 +76,59 @@ const Words = ({ text, cls, dir }) => (
   <div className={`h2-mq ${dir} ${cls}`}><span>{text}&nbsp;</span><span>{text}&nbsp;</span></div>
 );
 
+const QUESTIONS = [
+  "How much of your income can you comfortably set aside?",
+  "Where does your money go every month?",
+  "Are you making enough progress towards your goals?",
+  "Are your savings and investments working towards the right things?",
+  "Is your family financially prepared for the unexpected?"
+];
+const WHO = [
+  ["Young professionals", "You're earning, building your career and thinking about what comes next. Make sure your money is moving in the right direction."],
+  ["Growing families", "From raising children to buying a home, your responsibilities are increasing. Bring your family's goals into one clear plan."],
+  ["Business owners", "Your business may be growing, but are your personal finances growing with it? Build a more deliberate approach to managing and preserving your wealth."],
+  ["Established professionals", "You've worked hard to build what you have. Now think about protecting it, growing it and preparing for the next generation."],
+  ["In the diaspora", "Managing money across countries can be complicated. Bring structure and clarity to your goals, wherever life takes you."]
+];
+
+function Problem() {
+  const [i, setI] = useState(0);
+  return (
+    <section className="h2-q">
+      <div className="h2-wrap">
+        <h2>Your money should have a plan. <span>Your future deserves one.</span></h2>
+        <p className="h2-q-sub">You earn. You spend. You save when you can. But do you really know:</p>
+        <button className="h2-q-card" onClick={() => setI((i + 1) % QUESTIONS.length)} aria-live="polite">
+          <b className="h2-mono">{i + 1} / {QUESTIONS.length}</b><span key={i} className="h2-up">{QUESTIONS[i]}</span><em>Next question <Arrow /></em>
+        </button>
+        <p className="h2-q-sub">The problem isn't always how much you earn. Sometimes it's not having a clear plan for what you have. <strong>That's where SeedLine comes in.</strong></p>
+      </div>
+    </section>
+  );
+}
+
+function WhoAndOffice() {
+  const [w, setW] = useState(1);
+  return (
+    <>
+      <section className="h2-q alt">
+        <div className="h2-wrap">
+          <h2>Wherever you are in life, there's a future worth planning for.</h2>
+          <div className="h2-who">{WHO.map(([t], k) => <button key={t} aria-pressed={w === k} onClick={() => setW(k)}>{t}</button>)}</div>
+          <p key={w} className="h2-who-text h2-up">{WHO[w][1]}</p>
+        </div>
+      </section>
+      <section className="h2-office">
+        <div className="h2-wrap">
+          <h2>What if you had the support <span>wealthy families have always had?</span></h2>
+          <p>Wealthy families often have dedicated people helping them organise their finances, protect their assets and plan for future generations. It's called a family office. SeedLine brings that way of planning within reach of more families.</p>
+          <Link to="/services" className="h2-btn gold">Discover SeedLine <Arrow /></Link>
+        </div>
+      </section>
+    </>
+  );
+}
+
 export default function HomeV2() {
   const [genRef, genSeen] = useSeen();
   useEffect(() => { document.title = "SeedLine · Every naira, working for the people you love"; }, []);
@@ -95,19 +148,20 @@ export default function HomeV2() {
             <Link to="/" className="h2-brand"><Mark />SeedLine</Link>
             <nav className="h2-links" aria-label="Site">
               <Link to="/how-it-works">How it works</Link>
+              <Link to="/services">Services</Link>
               <Link to="/about">About</Link>
-              <Link to="/two-sides">For institutions</Link>
-              <Link to="/trust">Trust &amp; privacy</Link>
+              <Link to="/principles">Principles</Link>
+              <Link to="/faq">FAQs</Link>
             </nav>
-            <Link to="/start" className="h2-btn gold sm">Free Health Check</Link>
+            <Link to="/start" className="h2-btn gold sm">Free Financial Health Check</Link>
           </header>
 
           <div className="h2-hero-text">
             <div className="h2-pill h2-mono h2-up">FOR FAMILIES WHO PLAN TOGETHER</div>
             <h1 className="h2-up d1">Every naira, working for <span>the people you love.</span></h1>
-            <p className="h2-lede h2-up d2">A clear written plan for your family's cash flow, cushion, protection, goals, zakat and inheritance. Built with you, kept private.</p>
+            <p className="h2-lede h2-up d2">Understand where you stand, discover what you can put towards your future, and build a practical plan for your family's goals.</p>
             <div className="h2-ctas h2-up d3">
-              <Link to="/start" className="h2-btn gold">Take the free Health Check <Arrow /></Link>
+              <Link to="/start" className="h2-btn gold">Start your free Financial Health Check <Arrow /></Link>
               <Link to="/how-it-works" className="h2-btn ghost">See how it works</Link>
             </div>
             <div className="h2-dots h2-up d3">
@@ -129,6 +183,8 @@ export default function HomeV2() {
           <p className="h2-note">Photos are illustrative.</p>
         </div>
       </section>
+
+      <Problem />
 
       <section className="h2-gen" ref={genRef}>
         <div className="h2-wrap">
@@ -157,11 +213,13 @@ export default function HomeV2() {
 
       <section className="h2-steps" aria-label="How it works">
         <div className="h2-wrap">
-          <div className="h2-step"><b className="h2-mono">01</b><h3>Take the free Health Check</h3><p>Six parts of your family's money, scored in a few minutes.</p></div>
-          <div className="h2-step"><b className="h2-mono">02</b><h3>Get your Family Wealth Plan</h3><p>A written plan for cash flow, cushion, protection, goals, zakat and inheritance.</p></div>
-          <div className="h2-step"><b className="h2-mono">03</b><h3>Grow with the right partners</h3><p>Licensed providers when you need them. We earn nothing from them.</p></div>
+          <div className="h2-step"><b className="h2-mono">01</b><h3>Check your financial health</h3><p>Six parts of your family's money, scored in a few minutes.</p></div>
+          <div className="h2-step"><b className="h2-mono">02</b><h3>Get your Family Wealth Plan</h3><p>A paid, one-off written plan: cash flow, cushion, protection, goals, zakat and inheritance. <Link to="/services" style={{color:"var(--gold)"}}>See the plan</Link></p></div>
+          <div className="h2-step"><b className="h2-mono">03</b><h3>Act and stay on track</h3><p>Review your plan as life changes, with licensed providers when you need them.</p></div>
         </div>
       </section>
+
+      <WhoAndOffice />
 
       <section className="h2-stages">
         <div className="h2-wrap h2-stages-head">
@@ -187,8 +245,8 @@ export default function HomeV2() {
       <section className="h2-close">
         <div className="h2-wrap">
           <h2>What will your <span>grandchildren</span> harvest?</h2>
-          <p>It starts with knowing where your family stands today.</p>
-          <Link to="/start" className="h2-btn gold" style={{ marginTop: 36, minHeight: 60, padding: "0 32px", fontSize: 18 }}>Start your free Health Check <Arrow /></Link>
+          <p>Every harvest starts with a seed. It begins with knowing where you stand today.</p>
+          <Link to="/start" className="h2-btn gold" style={{ marginTop: 36, minHeight: 60, padding: "0 32px", fontSize: 18 }}>Start your free Financial Health Check <Arrow /></Link>
         </div>
         <div className="h2-close-mq h2-mono" aria-hidden="true">
           <Words dir="s" cls="" text="SEED · SPROUT · STALK · HARVEST · SEED · SPROUT · STALK · HARVEST · SEED · SPROUT · STALK · HARVEST ·" />

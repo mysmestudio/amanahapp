@@ -67,9 +67,10 @@ export function SiteNav({ dark = false }) {
       <Brand light={dark} sub />
       <nav className="lp-links" aria-label="Site">
         <NavLink to="/how-it-works">How it works</NavLink>
+        <NavLink to="/services">Services</NavLink>
         <NavLink to="/about">About</NavLink>
-        <NavLink to="/two-sides">For institutions</NavLink>
-        <NavLink to="/trust">Trust &amp; privacy</NavLink>
+        <NavLink to="/principles">Principles</NavLink>
+        <NavLink to="/faq">FAQs</NavLink>
       </nav>
       <div className="lp-nav-cta">
         <Link to="/start" className={"btn sm" + (dark ? " gold" : "")}>{r || named ? "Open my SeedLine" : "Start free"}</Link>
@@ -85,11 +86,11 @@ export function SiteFooter({ onList }) {
         <div className="bf-top">
           <div className="bf-lead">
             <span className="bf-eyebrow">Your family office, online</span>
-            <p>Grow your family's wealth, seed by seed. A product of the MSMMI Marriage Workshop 2026, Lagos.</p>
-            <Link to="/start" className="btn gold">Take the Family Check <Ic n="arrow" s={18} /></Link>
+            <p>Your family's wealth, growing with purpose. A product of the MSMMI Marriage Workshop 2026, Lagos.</p>
+            <Link to="/start" className="btn gold">Start your Financial Health Check <Ic n="arrow" s={18} /></Link>
           </div>
           <nav className="bf-cols" aria-label="Footer">
-            <div><b>SeedLine</b><Link to="/start">Get started</Link><Link to="/how-it-works">How it works</Link><Link to="/about">About us</Link><Link to="/two-sides">Two sides of the table</Link><Link to="/trust">Trust &amp; privacy</Link></div>
+            <div><b>SeedLine</b><Link to="/start">Get started</Link><Link to="/how-it-works">How it works</Link><Link to="/about">About us</Link><Link to="/services">Our services</Link><Link to="/principles">Our principles</Link><Link to="/faq">FAQs</Link><Link to="/two-sides">Two sides of the table</Link><Link to="/trust">Trust &amp; privacy</Link></div>
             <div><b>Institutions</b><Link to="/two-sides">Why list with us</Link>{onList ? <button onClick={onList}>Request a free listing</button> : <Link to="/two-sides">Request a free listing</Link>}</div>
             <div><b>Workshop</b><Link to="/room">Live room board</Link><Link to="/present">Session slides</Link></div>
           </nav>
