@@ -7,7 +7,7 @@ import { SiteFooter } from "./site";
 import "./home2.css";
 
 // Photos live in the public "site-images" bucket of the SeedLine Supabase project.
-const IMG = "https://hepkqzdpmntrzsmbxxxj.supabase.co/storage/v1/object/public/site-images/";
+const IMG = "https://hepkqzdpmntrzsmbxxxj.supabase.co/storage/v1/object/public/site-images/v2/";
 
 function Photo({ name, alt }) {
   const [ok, setOk] = useState(true);
@@ -31,24 +31,24 @@ const ICON = {
   cushion: "M8 5h8M9 5V3h6v2M7 7c-2 2-2 11 1 13h8c3-2 3-11 1-13z",
   school: "M2 9l10-4 10 4-10 4zM6 11v5c0 2 12 2 12 0v-5",
   home: "M3 11l9-7 9 7M5 9v11h14V9M10 20v-5h4v5",
-  hajj: "M14 3a9 9 0 1 0 7 13 7 7 0 1 1-7-13z",
+  trips: "M2 16l20-8-6 12-3-5zM13 15l3-7",
   will: "M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h4"
 };
 
 const CARDS = [
-  { key: "cushion", label: "A cushion we keep", bg: "var(--seed)", h: 300, alt: "A mother and daughter putting naira notes into a savings jar" },
-  { key: "school", label: "School fees, sorted", bg: "var(--sprout)", h: 370, alt: "A father straightening his son's school uniform at the school gate" },
-  { key: "home", label: "Our first home", bg: "var(--navy)", h: 440, big: true, alt: "A family of four holding the keys to their new home" },
-  { key: "hajj", label: "Hajj together", bg: "var(--gold)", h: 370, alt: "A couple in white packing together for Hajj" },
-  { key: "will", label: "Our wishes, written", bg: "var(--stalk)", h: 300, alt: "Parents and their adult children reviewing family documents" }
+  { key: "cushion", label: "A cushion we keep", bg: "var(--seed)", h: 300, alt: "A jar of naira notes with a green sprout growing from it" },
+  { key: "school", label: "School fees, sorted", bg: "var(--sprout)", h: 370, alt: "Three schoolchildren jumping for joy" },
+  { key: "home", label: "Our first home", bg: "var(--navy)", h: 440, big: true, alt: "A small white house with a gold key" },
+  { key: "trips", label: "Hajj & holidays", bg: "var(--gold)", h: 370, alt: "A passport, boarding passes and sunglasses laid out for a trip" },
+  { key: "will", label: "Our wishes, written", bg: "var(--stalk)", h: 300, alt: "A sealed envelope and fountain pen among floating shapes" }
 ];
 
 const GENS = [
-  { key: "plant", year: "2026", tone: "#B4472A", title: "You plant.", text: "A plan for this month's money, and a cushion that holds.", alt: "Young parents holding their newborn baby",
+  { key: "plant", year: "2026", tone: "#B4472A", title: "You plant.", text: "A plan for this month's money, and a cushion that holds.", alt: "A young couple lifting their laughing toddler",
     plant: "M12 21v-5M12 17c-2-.5-3-2-3-3.5 1.8.3 2.8 1.5 3 3M12 16.5c2-.5 3-2 3-3.5-1.8.3-2.8 1.5-3 3" },
-  { key: "grow", year: "2046", tone: "#1E7A4E", title: "They grow.", text: "Children who finish school without family debt, and understand money.", alt: "A young woman graduating, with her younger brother",
+  { key: "grow", year: "2046", tone: "#1E7A4E", title: "They grow.", text: "Children who finish school without family debt, and understand money.", alt: "Graduates throwing their caps in the air",
     plant: "M12 21V9M12 17c-3-.7-4.5-2.7-4.5-5 2.6.4 4.1 2.2 4.5 4.3M12 13c3-.7 4.5-2.7 4.5-5-2.6.4-4.1 2.2-4.5 4.3" },
-  { key: "harvest", year: "2066", tone: "#9A7318", title: "They harvest.", text: "Assets passed on clearly, shares settled under Islamic law, and a waqf that keeps giving.", alt: "Grandparents reading to their grandchildren under a tree",
+  { key: "harvest", year: "2066", tone: "#9A7318", title: "They harvest.", text: "Assets passed on clearly, shares settled under Islamic law, and a waqf that keeps giving.", alt: "A grandmother laughing with her grandchildren at a picnic",
     plant: "M12 22V8M12 18c-3-.7-4.5-2.7-4.5-5 2.6.4 4.1 2.2 4.5 4.3M12 14c3-.7 4.5-2.7 4.5-5-2.6.4-4.1 2.2-4.5 4.3", grain: true }
 ];
 
@@ -120,7 +120,7 @@ export default function HomeV2() {
               <figure key={c.key} className={"h2-card" + (c.big ? " big" : "")} style={{ height: c.h, background: c.bg, margin: 0 }}>
                 <Photo name={c.key} alt={c.alt} />
                 <span className="h2-badge" style={{ background: c.bg }} aria-hidden="true">
-                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke={c.key === "hajj" ? "#0A1A3F" : "#fff"} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d={ICON[c.key]} /></svg>
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke={c.key === "trips" ? "#0A1A3F" : "#fff"} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d={ICON[c.key]} /></svg>
                 </span>
                 <figcaption className="h2-chip">{c.label}</figcaption>
               </figure>
