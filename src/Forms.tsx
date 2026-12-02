@@ -1,7 +1,7 @@
 // @ts-nocheck
 // Contact and booking pages. Forms open the visitor's email app; payment runs on a Paystack payment page.
 import { useState } from "react";
-import { SiteNav, SiteFooter } from "./site";
+import { Shell } from "./Shell";
 
 const EMAIL = "Ebrahimdurosimi@outlook.com";
 // Paste the Paystack payment page link here (https://paystack.com/pay/...). Empty = pay button hidden.
@@ -17,7 +17,7 @@ function MailForm({ subject, fields, button, after }) {
     setSent(true);
   }
   return (
-    <form className="lp-form" onSubmit={submit}>
+    <form className="lp-form lp" style={{ background: "transparent" }} onSubmit={submit}>
       {fields.map(([n, label, type, opts]) => <label key={n}>{label}
         {type === "area" ? <textarea name={n} rows={4} /> : type === "select" ? <select name={n}>{opts.map(o => <option key={o}>{o}</option>)}</select> : <input name={n} type={type} required={n === "name" || n === "email"} />}
       </label>)}
@@ -28,30 +28,19 @@ function MailForm({ subject, fields, button, after }) {
   );
 }
 
-function Shell({ eyebrow, title, lede, children }) {
-  return (
-    <div className="lp">
-      <SiteNav />
-      <section className="lp-phero"><div className="lp-wrap lp-phero-in"><span className="lp-eyebrow gold">{eyebrow}</span><h1>{title}</h1><p className="lp-lede">{lede}</p></div></section>
-      <section className="lp-sec"><div className="lp-wrap" style={{ maxWidth: 640 }}>{children}</div></section>
-      <SiteFooter />
-    </div>
-  );
-}
-
 export function Contact() {
   return (
-    <Shell eyebrow="Contact us" title="Let's talk about your financial future." lede="A question about SeedLine, our services or how we can help? We'd love to hear from you.">
-      <MailForm subject="SeedLine enquiry" button="Send message" fields={[["name", "Full name", "text"], ["email", "Email address", "email"], ["phone", "Phone number (optional)", "tel"], ["topic", "What would you like to discuss?", "select", ["General enquiry", "Partnership", "Support"]], ["message", "Your message", "area"]]} />
+    <Shell words="Talk to us" title="Let's talk about your" mark="financial future." lede="A question about SeedLine, our services or how we can help? We'd love to hear from you.">
+      <section className="in-light"><div className="h2-wrap"><div className="in-form"><MailForm subject="SeedLine enquiry" button="Send message" fields={[["name", "Full name", "text"], ["email", "Email address", "email"], ["phone", "Phone number (optional)", "tel"], ["topic", "What would you like to discuss?", "select", ["General enquiry", "Partnership", "Support"]], ["message", "Your message", "area"]]} /></div></div></section>
     </Shell>
   );
 }
 
 export function Book() {
   return (
-    <Shell eyebrow="Family Wealth Plan · ₦75,000 one-off" title="Book your family's plan." lede="Tell us when suits you. We confirm your session by email.">
-      <MailForm subject="Family Wealth Plan booking" button="Request my session" fields={[["name", "Full name", "text"], ["email", "Email address", "email"], ["phone", "WhatsApp number", "tel"], ["date", "Preferred date", "date"], ["time", "Preferred time", "select", ["Morning", "Afternoon", "Evening"]], ["message", "Anything we should know?", "area"]]}
-        after={PAYSTACK ? <a className="btn gold" href={PAYSTACK} target="_blank" rel="noreferrer">Pay ₦75,000 with Paystack</a> : <p>Online payment is not open yet. We will send payment details when we confirm.</p>} />
+    <Shell words="Book your plan" title="Book your" mark="family's plan." lede="Family Wealth Plan, ₦75,000 one-off. Tell us when suits you. We confirm your session by email.">
+      <section className="in-light"><div className="h2-wrap"><div className="in-form"><MailForm subject="Family Wealth Plan booking" button="Request my session" fields={[["name", "Full name", "text"], ["email", "Email address", "email"], ["phone", "WhatsApp number", "tel"], ["date", "Preferred date", "date"], ["time", "Preferred time", "select", ["Morning", "Afternoon", "Evening"]], ["message", "Anything we should know?", "area"]]}
+        after={PAYSTACK ? <a className="btn gold" href={PAYSTACK} target="_blank" rel="noreferrer">Pay ₦75,000 with Paystack</a> : <p>Online payment is not open yet. We will send payment details when we confirm.</p>} /></div></div></section>
     </Shell>
   );
 }
