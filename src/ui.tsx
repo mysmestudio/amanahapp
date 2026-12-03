@@ -32,6 +32,10 @@ const I = {
 };
 const TABS = [["/app", "Home", "home", true], ["/app/check", "Check", "check"], ["/app/plan", "Plan", "plan"], ["/app/directory", "Halal", "dir"], ["/app/learn", "Learn", "learn"], ["/app/tools", "Tools", "tools"]];
 
+export function PrototypeNote() {
+  return <p className="proto" role="note"><b>Prototype.</b> This is an earlier workshop version, not the current SeedLine assessment. Its questions, scores and stage names are being rebuilt. <Link to="/health-check">What's changing</Link></p>;
+}
+
 export function AppShell() {
   const loc = useLocation();
   const onboarded = (() => { try { return !!JSON.parse(localStorage.getItem("seedline:onboarded")); } catch { return false; } })();
@@ -51,7 +55,7 @@ export function AppShell() {
         {last && <Link to="/app" className="aside-score"><span>Your score</span><b className="tnum">{last.score}</b><small>{last.stageName}</small></Link>}
         <span className="aside-foot">Launched at the MSMMI Marriage Workshop 2026</span>
       </aside>
-      <main className="amain"><div className="gutter"><Outlet /></div></main>
+      <main className="amain"><div className="gutter"><PrototypeNote /><Outlet /></div></main>
       <div className="tabbar"><nav aria-label="App sections">
         {TABS.map(([to, label, ic, end]) => (
           <NavLink key={to} to={to} end={!!end} className={({ isActive }) => isActive ? "active" : ""}>

@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
-import { Logo } from "./ui";
+import { Logo, PrototypeNote } from "./ui";
 import { load, save } from "./store";
 import { Ic } from "./site";
 import "./start.css";
@@ -39,6 +39,8 @@ export default function Start() {
     const next = params.get("next"); nav(next && next.startsWith("/app") ? next : "/app", { replace: true });
   };
   return (
+    <>
+    <div className="proto-float"><PrototypeNote /></div>
     <AnimatePresence mode="wait">
       {screen === 0 ? (
         <motion.main key="splash" className="st-splash" onClick={() => setScreen(1)} exit={{ opacity: 0 }} transition={{ duration: .4 }}
@@ -81,5 +83,6 @@ export default function Start() {
         </motion.main>
       )}
     </AnimatePresence>
+    </>
   );
 }

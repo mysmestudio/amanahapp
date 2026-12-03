@@ -3,7 +3,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, NavLink, useSearchParams } from "react-router-dom";
 import { motion, AnimatePresence, animate, useInView } from "framer-motion";
 import { GOALS, goalOf, INSTITUTIONS, PRODUCTS, CONTRACTS, SECTORS, sortAZ, productsFor, contractsIn } from "./institutions";
-import { Ic, GOAL_ICON, rise, SiteNav, SiteFooter, ListingModal } from "./site";
+import { Ic, GOAL_ICON, rise, ListingModal } from "./site";
 
 const SECTOR_TONE = { "Commercial Banking": "#13306B", "Banking Window & DFI": "#2A4FA8", "Microfinance & Finance Co.": "#1E7A4E", "Capital Markets & Funds": "#0F6E6E", "Takaful (Islamic Insurance)": "#B4472A", "Non-Interest Pensions": "#6B4FA8", "Fintech & Screening": "#B98A1F" };
 const SECTOR_SHORT = { "Commercial Banking": "Banks", "Banking Window & DFI": "Windows & DFIs", "Microfinance & Finance Co.": "Microfinance", "Capital Markets & Funds": "Fund managers", "Takaful (Islamic Insurance)": "Takaful", "Non-Interest Pensions": "Pensions", "Fintech & Screening": "Fintech" };

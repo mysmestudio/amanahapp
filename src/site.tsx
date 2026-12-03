@@ -1,10 +1,8 @@
 // @ts-nocheck
-// Shared shell for the public site: nav, footer, icons, accordion and the institution listing form.
+// Shared pieces for the app: icons, accordion and the institution listing form.
 import { useEffect, useState } from "react";
-import { Link, NavLink } from "react-router-dom";
 import { motion } from "framer-motion";
-import { Brand } from "./ui";
-import { result, api, load } from "./store";
+import { api } from "./store";
 import "./landing.css";
 
 const ic = {
@@ -57,50 +55,6 @@ export function Acc({ q, children, dark = false }) {
       <button onClick={() => setO(!o)} aria-expanded={o}><span>{q}</span><Ic n="chev" /></button>
       {o && <motion.div className="lp-acc-b" initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: .25 }}>{children}</motion.div>}
     </div>
-  );
-}
-
-export function SiteNav({ dark = false }) {
-  const r = result(); const named = !!load("onboarded");
-  return (
-    <header className={"lp-nav" + (dark ? " dark" : "")}><div className="lp-wrap lp-nav-in">
-      <Brand light={dark} sub />
-      <nav className="lp-links" aria-label="Site">
-        <NavLink to="/how-it-works">How it works</NavLink>
-        <NavLink to="/about">About</NavLink>
-        <NavLink to="/two-sides">For institutions</NavLink>
-        <NavLink to="/trust">Trust &amp; privacy</NavLink>
-      </nav>
-      <div className="lp-nav-cta">
-        <Link to="/start" className={"btn sm" + (dark ? " gold" : "")}>{r || named ? "Open my SeedLine" : "Start free"}</Link>
-      </div>
-    </div></header>
-  );
-}
-
-export function SiteFooter({ onList }) {
-  return (
-    <footer className="bf">
-      <div className="lp-wrap">
-        <div className="bf-top">
-          <div className="bf-lead">
-            <span className="bf-eyebrow">Your family office, online</span>
-            <p>Grow your family's wealth, seed by seed. A product of the MSMMI Marriage Workshop 2026, Lagos.</p>
-            <Link to="/start" className="btn gold">Take the Family Check <Ic n="arrow" s={18} /></Link>
-          </div>
-          <nav className="bf-cols" aria-label="Footer">
-            <div><b>SeedLine</b><Link to="/start">Get started</Link><Link to="/how-it-works">How it works</Link><Link to="/about">About us</Link><Link to="/two-sides">Two sides of the table</Link><Link to="/trust">Trust &amp; privacy</Link></div>
-            <div><b>Institutions</b><Link to="/two-sides">Why list with us</Link>{onList ? <button onClick={onList}>Request a free listing</button> : <Link to="/two-sides">Request a free listing</Link>}</div>
-            <div><b>Workshop</b><Link to="/room">Live room board</Link><Link to="/present">Session slides</Link></div>
-          </nav>
-        </div>
-      </div>
-      <div className="bf-mark" aria-hidden="true"><span>Seed</span><em>Line</em></div>
-      <div className="lp-wrap bf-bottom">
-        <span>© 2026 SeedLine</span>
-        <p>SeedLine provides financial education, not financial, legal or Shariah advice. A listing is not a recommendation. For personal decisions, speak to a licensed adviser or a qualified scholar.</p>
-      </div>
-    </footer>
   );
 }
 

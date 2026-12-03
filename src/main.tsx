@@ -3,12 +3,9 @@ import { createRoot } from "react-dom/client";
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from "react-router-dom";
 import "./styles.css";
 import HomeV2 from "./HomeV2";
-import Guide from "./Guide";
 import Institutions from "./Institutions";
-import Trust from "./Trust";
-import About from "./About";
+import { HowItWorks, Services, About, Principles, Faqs, Contact, HealthCheck } from "./Pages";
 import Start from "./Start";
-import TwoSides from "./TwoSides";
 import { AppShell } from "./ui";
 import { Check, Learn, Tools } from "./AppPages";
 import { Home } from "./Result";
@@ -34,12 +31,17 @@ createRoot(document.getElementById("root")!).render(
       <ScrollTop />
       <Routes>
         <Route path="/" element={<LegacyHash />} />
-        <Route path="/how-it-works" element={<Guide />} />
+        <Route path="/how-it-works" element={<HowItWorks />} />
+        <Route path="/services" element={<Services />} />
+        <Route path="/about" element={<About />} />
+        <Route path="/principles" element={<Principles />} />
+        <Route path="/faqs" element={<Faqs />} />
+        <Route path="/contact" element={<Contact />} />
+        <Route path="/health-check" element={<HealthCheck />} />
+        <Route path="/trust" element={<Navigate to="/principles" replace />} />
+        <Route path="/two-sides" element={<Navigate to="/contact?topic=partnership" replace />} />
         <Route path="/institutions" element={<ToDirectory />} />
         <Route path="/start" element={<Start />} />
-        <Route path="/two-sides" element={<TwoSides />} />
-        <Route path="/trust" element={<Trust />} />
-        <Route path="/about" element={<About />} />
         <Route path="/app" element={<AppShell />}>
           <Route index element={<Home />} />
           <Route path="check" element={<Check />} />
