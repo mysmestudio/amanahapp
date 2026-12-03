@@ -1,10 +1,10 @@
 // @ts-nocheck
 // SeedLine homepage v2 ("Living Type"): white hero with moving words and photo cards,
 // three generations, how it works, the four stages, closing call to action.
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { WebFooter, WebNav, usePage } from "./Web";
-import { GROWTH } from "./Pages";
+import { GROWTH, DIMENSIONS } from "./Pages";
 import "./home2.css";
 
 // Photos live in the public "site-images" bucket of the SeedLine Supabase project.
@@ -36,13 +36,35 @@ const CARDS = [
   { key: "will", label: "Our wishes, written", bg: "var(--stalk)", h: 300, alt: "A sealed envelope and fountain pen among floating shapes" }
 ];
 
+const GENS = [
+  { key: "plant", year: "2026", tone: "#B4472A", title: "You plant.", text: "Healthy money habits, and a reserve that holds.", alt: "A young couple lifting their laughing toddler",
+    plant: "M12 21v-5M12 17c-2-.5-3-2-3-3.5 1.8.3 2.8 1.5 3 3M12 16.5c2-.5 3-2 3-3.5-1.8.3-2.8 1.5-3 3" },
+  { key: "grow", year: "2046", tone: "#1E7A4E", title: "They grow.", text: "A next generation that learns about money and starts stronger.", alt: "Graduates throwing their caps in the air",
+    plant: "M12 21V9M12 17c-3-.7-4.5-2.7-4.5-5 2.6.4 4.1 2.2 4.5 4.3M12 13c3-.7 4.5-2.7 4.5-5-2.6.4-4.1 2.2-4.5 4.3" },
+  { key: "harvest", year: "2066", tone: "#9A7318", title: "They harvest.", text: "Assets passed on clearly, in line with your values, and generosity that keeps giving.", alt: "A grandmother laughing with her grandchildren at a picnic",
+    plant: "M12 22V8M12 18c-3-.7-4.5-2.7-4.5-5 2.6.4 4.1 2.2 4.5 4.3M12 14c3-.7 4.5-2.7 4.5-5-2.6.4-4.1 2.2-4.5 4.3", grain: true }
+];
+
+function useSeen() {
+  const ref = useRef(null);
+  const [seen, setSeen] = useState(false);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || typeof IntersectionObserver === "undefined") { setSeen(true); return; }
+    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { setSeen(true); io.disconnect(); } }, { rootMargin: "-80px" });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+  return [ref, seen];
+}
+
 const Words = ({ text, cls, dir }) => (
   <div className={`h2-mq ${dir} ${cls}`}><span>{text}&nbsp;</span><span>{text}&nbsp;</span></div>
 );
 
 const HOUSE = [
-  { id: "A", income: "₦2.5m a month", share: 100, facts: [[0, "Spends almost everything"], [0, "Three loans running"], [0, "No reserve if income stops"]], health: [45, 10, 20, 40, 15, 10] },
-  { id: "B", income: "₦450k a month", share: 18, facts: [[1, "Saves every month"], [1, "No consumer debt"], [1, "Three months' reserve"]], health: [70, 75, 85, 35, 55, 70] }
+  { id: "A", income: "₦2.5m a month", share: 100, facts: [[0, "Spends almost everything, every month"], [0, "Three loans running"], [0, "No reserve if income stops"], [0, "Nothing written down for the family"]], health: [45, 10, 20, 40, 15, 10] },
+  { id: "B", income: "₦450k a month", share: 18, facts: [[1, "Saves a set amount every month"], [1, "No consumer debt"], [1, "Three months' reserve put aside"], [1, "Wishes written down and shared"]], health: [70, 75, 85, 35, 55, 70] }
 ];
 const SHORT = ["Cash flow", "Reserves", "Debt", "Assets", "Protection", "Legacy"];
 
@@ -74,7 +96,7 @@ function TwoHouseholds() {
           ))}
         </div>
         <p className="h2-two-verdict" aria-live="polite">{lens === "income"
-          ? "By income, it isn't close. Now tap \u201cCompare by financial health\u201d."
+          ? "By income alone, it isn't close. Now compare them by financial health."
           : "Household B is further along. Not because it earns less, but because of what it makes of what it earns."}</p>
         <p className="h2-note" style={{ textAlign: "left" }}>Illustrative households, simplified.</p>
       </div>
@@ -83,6 +105,7 @@ function TwoHouseholds() {
 }
 
 export default function HomeV2() {
+  const [genRef, genSeen] = useSeen();
   usePage("SeedLine · Make more of what your household earns", "Financial health is more than income. SeedLine helps individuals and families understand their financial health, make better decisions with their money and build a purposeful financial future.");
 
   return (
@@ -106,7 +129,7 @@ export default function HomeV2() {
               <Link to="/how-it-works" className="h2-btn ghost">See how it works</Link>
             </div>
             <div className="h2-dots h2-up d3">
-              <span><i />More than income</span><span><i />Built for whole households</span><span><i />New Health Check in development</span>
+              <span><i />Six dimensions</span><span><i />Four growth stages</span><span><i />New Health Check in development</span>
             </div>
           </div>
 
@@ -127,13 +150,51 @@ export default function HomeV2() {
 
       <TwoHouseholds />
 
-      <section className="h2-stages h2-journey" aria-labelledby="h2-journey-t">
+      <section className="h2-dims">
+        <div className="h2-wrap">
+          <div className="h2-dims-head">
+            <div>
+              <div className="h2-eyebrow h2-mono" style={{ color: "#1E7A4E" }}>THE WHOLE PICTURE</div>
+              <h2>Six dimensions of financial health.</h2>
+            </div>
+            <p>SeedLine looks at all six together, because strength in one area can hide weakness in another. <Link to="/how-it-works">How the assessment works</Link></p>
+          </div>
+          <ol className="h2-dims-grid">
+            {DIMENSIONS.map(([name, w, text], i) => (
+              <li key={name}>
+                <span className="h2-mono">{String(i + 1).padStart(2, "0")}</span>
+                <b>{name}</b>
+                <p>{text}</p>
+                <em className="h2-mono">{w}%</em>
+              </li>
+            ))}
+          </ol>
+          <p className="h2-dims-note">Each figure is that dimension's share of the overall Financial Health Score.</p>
+        </div>
+      </section>
+
+      <section className="h2-steps" aria-labelledby="h2-steps-t">
+        <div className="h2-wrap">
+          <div className="h2-steps-head">
+            <div className="h2-eyebrow h2-mono" style={{ color: "#D9A93A" }}>FROM CLARITY TO ACTION</div>
+            <h2 id="h2-steps-t">A score is where SeedLine starts, not where it ends.</h2>
+          </div>
+          <div className="h2-steps-grid">
+            {[["Understand", "See your household's full financial position."], ["Recognise", "Know your strengths, and where you are exposed."], ["Prioritise", "Find what needs attention first."], ["Decide", "Make informed, practical choices."], ["Track", "See real improvement over time."], ["Build", "Grow a more resilient, purposeful future."]].map(([t, d], i) => (
+              <div className="h2-step" key={t}><b className="h2-mono">{String(i + 1).padStart(2, "0")}</b><h3>{t}</h3><p>{d}</p></div>
+            ))}
+          </div>
+          <Link to="/how-it-works" className="h2-btn white sm" style={{ marginTop: 40 }}>See the full journey <Arrow /></Link>
+        </div>
+      </section>
+
+      <section className="h2-stages">
         <div className="h2-wrap h2-stages-head">
           <div>
-            <div className="h2-eyebrow h2-mono" style={{ color: "#D9A93A" }}>YOUR JOURNEY</div>
-            <h2 id="h2-journey-t">Every household is somewhere on the line.</h2>
+            <div className="h2-eyebrow h2-mono" style={{ color: "#D9A93A" }}>THE FOUR GROWTH STAGES</div>
+            <h2>A journey, not a ranking.</h2>
           </div>
-          <p>Seed, Sprout, Stalk, Harvest. A journey, not a ranking. Your stage reflects how your finances are growing, not how much you earn.</p>
+          <p>Your stage describes how your household's finances are developing: resilience, preparedness and capacity for steady progress. It is never a measure of income, net worth or your worth as a family.</p>
         </div>
         <div className="h2-panels">
           {GROWTH.map((g, i) => (
@@ -144,18 +205,42 @@ export default function HomeV2() {
             </div>
           ))}
         </div>
-        <div className="h2-close">
-          <div className="h2-wrap">
-            <h2>Where is <span>your</span> household today?</h2>
-            <p>Find out, then take the next step towards a future with purpose.</p>
-            <div className="h2-ctas">
-              <Link to="/health-check" className="h2-btn gold" style={{ minHeight: 60, padding: "0 32px", fontSize: 18 }}>Understand your financial health <Arrow /></Link>
-              <Link to="/how-it-works" className="h2-btn line">How SeedLine works</Link>
-            </div>
+      </section>
+
+      <section className="h2-gen" ref={genRef}>
+        <div className="h2-wrap">
+          <div className="h2-eyebrow h2-mono" style={{ color: "#B4472A" }}>PROSPERITY WITH PURPOSE · THREE GENERATIONS</div>
+          <h2>Wealth is not the goal. What it makes possible is.</h2>
+          <p className="h2-sub">Protecting the people who depend on you, preparing for what is ahead, and leaving something good behind. The decisions you make this year can shape generations.</p>
+          <div className="h2-gen-row">
+            {GENS.map(g => (
+              <article key={g.key} className={"h2-gen-col" + (genSeen ? " on" : "")}>
+                <div className="h2-gen-photo">
+                  <Photo name={g.key} alt={g.alt} />
+                  <span className="h2-plant" aria-hidden="true">
+                    <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#13306B" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                      <path d={g.plant} />
+                      {g.grain && <><ellipse cx="10.6" cy="6" rx="1.3" ry="2.2" fill="#D9A93A" stroke="none" /><ellipse cx="13.4" cy="6" rx="1.3" ry="2.2" fill="#D9A93A" stroke="none" /><ellipse cx="12" cy="3" rx="1.3" ry="2.2" fill="#D9A93A" stroke="none" /></>}
+                    </svg>
+                  </span>
+                </div>
+                <div className="h2-gen-year h2-mono" style={{ color: g.tone }}>{g.year}</div>
+                <h3>{g.title}</h3>
+                <p>{g.text}</p>
+              </article>
+            ))}
           </div>
-          <div className="h2-close-mq h2-mono" aria-hidden="true">
-            <Words dir="s" cls="" text="SEED · SPROUT · STALK · HARVEST · SEED · SPROUT · STALK · HARVEST · SEED · SPROUT · STALK · HARVEST ·" />
-          </div>
+        </div>
+      </section>
+
+      <section className="h2-close">
+        <div className="h2-wrap">
+          <h2>What will your <span>grandchildren</span> harvest?</h2>
+          <p>It starts with knowing where you stand today.</p>
+          <Link to="/health-check" className="h2-btn gold" style={{ marginTop: 36, minHeight: 60, padding: "0 32px", fontSize: 18 }}>Understand your financial health <Arrow /></Link>
+        </div>
+        <div className="h2-close-mq h2-mono" aria-hidden="true">
+          <Words dir="s" cls="" text="SEED · SPROUT · STALK · HARVEST · SEED · SPROUT · STALK · HARVEST · SEED · SPROUT · STALK · HARVEST ·" />
         </div>
       </section>
 

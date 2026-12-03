@@ -178,18 +178,3 @@
   .h2-steps-grid .h2-step{padding:22px 0!important;border-left:0!important}
   .h2-house{padding:24px}
 }
-
-/* v3.2: three-section homepage */
-.h2-journey{padding-bottom:0}
-.h2-journey .h2-close{padding:120px 0 150px}
-.h2-journey .h2-ctas{margin-top:36px}
-.h2-btn.line{border:1.5px solid rgba(255,255,255,.4);color:#fff;background:transparent;font-weight:600}
-.h2-journey .h2-close h2 span{color:var(--gold)}
-@media (max-width:760px){.h2-journey .h2-close{padding:80px 0 110px}.h2-two{padding:72px 0}}
-@media (max-width:760px){
-  .h2-journey .h2-panels{display:grid;grid-template-columns:1fr 1fr}
-  .h2-journey .h2-panel{min-height:0;padding:24px 18px}
-  .h2-journey .h2-panel .n{font-size:52px}
-  .h2-journey .h2-panel .nm{font-size:24px;margin-top:6px}
-  .h2-journey .h2-panel .feel{margin-top:12px;font-size:15px;line-height:1.35}
-}
