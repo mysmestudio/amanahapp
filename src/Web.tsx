@@ -139,12 +139,16 @@ export function Reveal({ items, accent = "navy" }: { items: [string, string][]; 
   );
 }
 
-export function Close({ title = "Every harvest starts with a seed.", text = "A clearer picture of where you stand is the first step towards where you want to be." }: { title?: string; text?: string }) {
+export function Close({ title, text, to = CTA.to, label = CTA.label }: { title: string; text: string; to?: string; label?: string }) {
   return (
     <section className="w-close"><div className="w-wrap">
       <h2>{title}</h2>
       <p>{text}</p>
-      <Link to={CTA.to} className="w-btn gold">{CTA.label} <Arrow /></Link>
+      <Link to={to} className="w-btn gold">{label} <Arrow /></Link>
     </div></section>
   );
 }
+
+export type Status = "now" | "dev" | "planned";
+const STATUS_TEXT: Record<Status, string> = { now: "Available now", dev: "In development", planned: "Planned" };
+export function StatusPill({ s }: { s: Status }) { return <span className={"w-status " + s}>{STATUS_TEXT[s]}</span>; }

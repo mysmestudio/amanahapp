@@ -189,3 +189,52 @@
   .w-form{padding:24px 18px}
 }
 @media (prefers-reduced-motion:reduce){.w-step-panel{animation:none}.w-btn{transition:none}}
+
+/* v3.1 narrative layouts */
+.w-banner{margin-top:28px;display:block;padding:10px 16px;border-radius:14px;background:rgba(217,169,58,.14);border:1px solid rgba(217,169,58,.45);font-size:14px;line-height:1.5;color:#F3DC9E;max-width:560px}
+.w-banner b{color:#fff}
+.w-status{display:inline-block;padding:5px 11px;border-radius:999px;font:600 11px "Geist Mono",monospace;letter-spacing:.08em;text-transform:uppercase}
+.w-status.now{background:#DDF1E6;color:#11583A}
+.w-status.dev{background:#FBEFD2;color:#6B4D0C}
+.w-status.planned{background:var(--tint);color:var(--navy)}
+.w-caps{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.w-caps article{background:var(--surface);border-radius:24px;padding:28px;display:flex;flex-direction:column;gap:12px}
+.w-sec.alt .w-caps article{background:#fff}
+.w-caps h3{font-size:22px;letter-spacing:-.02em;color:var(--navy);line-height:1.2}
+.w-caps p{line-height:1.6;color:var(--muted)}
+.w-caps .w-status{align-self:flex-start}
+.w-legend{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+.w-duo{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.w-duo article{border-radius:28px;padding:36px;background:#fff;display:flex;flex-direction:column;gap:14px}
+.w-duo article.dark{background:var(--navy);color:#fff}
+.w-duo small{font:600 12px "Geist Mono",monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--gold-ink)}
+.w-duo article.dark small{color:var(--gold)}
+.w-duo h3{font-size:32px;letter-spacing:-.03em;line-height:1.1}
+.w-duo p{font-size:17px;line-height:1.65}
+.w-duo article:not(.dark) p{color:var(--muted)}
+.w-duo q{margin-top:auto;padding-top:18px;border-top:1px solid currentColor;border-top-color:rgba(127,140,170,.35);font-size:19px;font-weight:600;quotes:"“" "”"}
+.w-trio{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.w-trio article{border-top:3px solid var(--gold);padding-top:22px}
+.w-trio h3{font-size:22px;letter-spacing:-.02em;line-height:1.2}
+.w-trio p{margin-top:10px;line-height:1.6;opacity:.8}
+.w-prosper{list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:0 48px;counter-reset:p}
+.w-prosper li{counter-increment:p;display:flex;gap:18px;align-items:baseline;padding:20px 0;border-bottom:1px solid rgba(255,255,255,.16);font-size:clamp(20px,2.2vw,27px);font-weight:600;letter-spacing:-.02em}
+.w-prosper li::before{content:counter(p,decimal-leading-zero);font:600 13px "Geist Mono",monospace;color:var(--gold)}
+.w-kicker{margin-top:36px!important;max-width:760px;font-size:19px;line-height:1.6;color:rgba(255,255,255,.8)}
+.w-prin{list-style:none;border-top:1px solid var(--line)}
+.w-prin li{display:grid;grid-template-columns:90px 1fr 1.25fr;gap:32px;padding:44px 0;border-bottom:1px solid var(--line)}
+.w-prin .n{font-size:52px;font-weight:800;letter-spacing:-.05em;line-height:1;color:var(--gold-ink)}
+.w-prin h3{font-size:clamp(24px,2.6vw,32px);letter-spacing:-.03em;line-height:1.12;color:var(--navy)}
+.w-prin p{font-size:17px;line-height:1.7;color:var(--muted)}
+.w-prin .practice{margin-top:16px;padding:14px 16px;border-radius:14px;background:var(--surface);font-size:15px;line-height:1.55;color:var(--navy)}
+.w-prin .practice b{display:block;font:600 11px "Geist Mono",monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--gold-ink);margin-bottom:4px}
+.w-asks{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.w-asks article{background:var(--surface);border-radius:24px;padding:28px}
+.w-asks small{font:600 12px "Geist Mono",monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--gold-ink)}
+.w-asks p{margin-top:12px!important;font-size:21px;font-weight:600;letter-spacing:-.02em;line-height:1.3;color:var(--navy)}
+@media (max-width:860px){
+  .w-caps,.w-duo,.w-trio,.w-prosper,.w-asks{grid-template-columns:1fr}
+  .w-prin li{grid-template-columns:1fr;gap:12px;padding:32px 0}
+  .w-duo article{padding:26px}
+}
+@media (min-width:861px) and (max-width:1060px){.w-caps,.w-asks{grid-template-columns:1fr 1fr}}
